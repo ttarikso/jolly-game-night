@@ -20,18 +20,18 @@ import { FORMAT_INFO, Format } from "@/lib/types";
 const STEPS = [
   {
     icon: RiKey2Line,
-    title: "1. Activate with Etsy Order",
-    desc: "Enter your Etsy order number once to unlock your private studio and access key.",
+    title: "1. Activate Order",
+    desc: "Enter your Etsy order number once to unlock your studio.",
   },
   {
     icon: RiEdit2Line,
-    title: "2. Pick or Generate Questions",
-    desc: "Choose from 12 Christmas game packs or generate fun holiday trivia in one click.",
+    title: "2. Pick a Game",
+    desc: "Choose a ready pack or generate fresh questions in one click.",
   },
   {
     icon: RiTv2Line,
-    title: "3. Host on the Big Screen",
-    desc: "Put the game on your TV or Zoom. Everyone scans the QR code on their phone — no login required!",
+    title: "3. Play on TV",
+    desc: "Display on TV or Zoom. Guests scan the QR code to join.",
   },
 ];
 
@@ -74,7 +74,7 @@ export default function Home() {
           <div className="mb-5 flex justify-center">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 border border-white/15 px-3.5 py-1 text-caption-1-semibold text-gold-300 backdrop-blur-sm">
               <RiSparkling2Fill className="size-3.5 text-gold-400" />
-              12 Ready-to-Play Packs + Built-In Christmas Question Generator
+              12 Ready Packs · Instant Question Generator
             </span>
           </div>
           <Logo size="lg" />
@@ -92,17 +92,17 @@ export default function Home() {
               <RiShoppingBag3Line className="size-5" /> Buy on Etsy
             </a>
             <Link href="/demo" className="btn btn-cran text-base px-7 py-3.5 shadow-lg">
-              <RiPlayCircleLine className="size-5" /> Try Interactive Demo (Free)
+              <RiPlayCircleLine className="size-5" /> Try Live Demo
             </Link>
             <Link href="/redeem" className="btn btn-ghost text-base px-7 py-3.5 shadow-lg">
-              <RiKey2Line className="size-5" /> I bought it · Activate Order
+              <RiKey2Line className="size-5" /> Activate Order
             </Link>
             <Link href="/join" className="btn btn-ghost text-base px-7 py-3.5">
-              <RiSmartphoneLine className="size-5" /> Join with PIN
+              <RiSmartphoneLine className="size-5" /> Join Game
             </Link>
           </div>
           <p className="mt-4 text-caption-1-medium text-cream-200/70">
-            Made for office parties, family gatherings, classrooms &amp; Zoom nights · Zero app downloads or player sign-ups.
+            For family nights, office parties, classrooms &amp; Zoom · No app or login needed.
           </p>
         </section>
 

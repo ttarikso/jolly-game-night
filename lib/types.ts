@@ -50,8 +50,8 @@ export type EtsyVerdict =
   | { ok: false; reason: "not_found" | "other_listing" | "refunded" | "unpaid" | "unavailable" };
 
 export const FORMAT_INFO: Record<Format, { name: string; blurb: string; phones: string }> = {
-  mc: { name: "Live Quiz", blurb: "Multiple-choice questions with a timer. Fast right answers score more.", phones: "Players tap A, B, C or D on their phones." },
-  board: { name: "Quiz Board", blurb: "Categories and point values on a big board. Teams pick, buzz and answer out loud.", phones: "Phones become buzzers." },
-  top: { name: "Top Answers", blurb: "Guess the most popular answers. Reveal tiles, give strikes, bank the points.", phones: "Phones become buzzers for the face-off." },
-  buzzer: { name: "Buzz & Answer", blurb: "Show a clue (text or emoji), first buzz answers out loud. Great for emoji movies or finish-the-line.", phones: "Phones become buzzers." },
+  mc: { name: "Trivia Quiz", blurb: "Timed multiple-choice questions. Fast answers score more.", phones: "Tap A, B, C or D" },
+  board: { name: "Jeopardy", blurb: "5×5 category board from 100 to 500 pts + Final Wager.", phones: "Tap Buzzer" },
+  top: { name: "Family Feud", blurb: "Guess the most popular survey answers before 3 strikes.", phones: "Tap Buzzer" },
+  buzzer: { name: "Speed Buzzer", blurb: "Show a clue or emoji — first to buzz answers out loud.", phones: "Tap Buzzer" },
 };

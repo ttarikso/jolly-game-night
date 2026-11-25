@@ -6,7 +6,7 @@ export interface Template { slug: string; title: string; format: Format; teams: 
 export const TEMPLATES: Template[] = [
  {
   "slug": "christmas-quiz-board",
-  "title": "Christmas Quiz Board",
+  "title": "Christmas Jeopardy",
   "format": "board",
   "teams": true,
   "theme": "pine",
@@ -171,7 +171,7 @@ export const TEMPLATES: Template[] = [
  },
  {
   "slug": "holiday-top-answers",
-  "title": "Holiday Top Answers",
+  "title": "Christmas Family Feud",
   "format": "top",
   "teams": true,
   "theme": "cranberry",
@@ -500,7 +500,7 @@ export const TEMPLATES: Template[] = [
  },
  {
   "slug": "christmas-around-the-world",
-  "title": "Christmas Around the World",
+  "title": "World Traditions",
   "format": "mc",
   "teams": false,
   "theme": "teal",
@@ -751,7 +751,7 @@ export const TEMPLATES: Template[] = [
  },
  {
   "slug": "which-came-first",
-  "title": "Which Came First? Christmas Edition",
+  "title": "Which Came First?",
   "format": "mc",
   "teams": false,
   "theme": "pine",
@@ -962,7 +962,7 @@ export const TEMPLATES: Template[] = [
  },
  {
   "slug": "christmas-movie-emoji",
-  "title": "Christmas Movie Emoji Challenge",
+  "title": "Emoji Movies",
   "format": "buzzer",
   "teams": false,
   "theme": "midnight",
@@ -1148,7 +1148,7 @@ export const TEMPLATES: Template[] = [
  },
  {
   "slug": "finish-the-carol",
-  "title": "Finish the Carol",
+  "title": "Finish the Lyric",
   "format": "buzzer",
   "teams": false,
   "theme": "burgundy",
@@ -1279,7 +1279,7 @@ export const TEMPLATES: Template[] = [
  },
  {
   "slug": "true-or-false-holiday-hoaxes",
-  "title": "True or False: Holiday Hoaxes",
+  "title": "True or False",
   "format": "mc",
   "teams": false,
   "theme": "cranberry",
@@ -1346,7 +1346,7 @@ export const TEMPLATES: Template[] = [
  },
  {
   "slug": "christmas-movie-blockbusters",
-  "title": "Ultimate Christmas Movie Quiz",
+  "title": "Christmas Movies",
   "format": "mc",
   "teams": false,
   "theme": "midnight",
@@ -1409,7 +1409,7 @@ export const TEMPLATES: Template[] = [
  },
  {
   "slug": "santas-workshop-riddles",
-  "title": "Santa's Workshop Riddles",
+  "title": "Santa's Riddles",
   "format": "buzzer",
   "teams": true,
   "theme": "teal",
@@ -1468,7 +1468,7 @@ export const TEMPLATES: Template[] = [
  },
  {
   "slug": "naughty-or-nice-family-feud",
-  "title": "Naughty or Nice: Top Answers",
+  "title": "Naughty or Nice Feud",
   "format": "top",
   "teams": true,
   "theme": "burgundy",
@@ -1541,7 +1541,7 @@ export const TEMPLATES: Template[] = [
  },
  {
   "slug": "holiday-pop-culture-board",
-  "title": "Pop Culture & Toys Quiz Board",
+  "title": "Toys & Pop Culture Jeopardy",
   "format": "board",
   "teams": true,
   "theme": "cranberry",
@@ -1596,7 +1596,7 @@ export const TEMPLATES: Template[] = [
  },
  {
   "slug": "emoji-christmas-songs-characters",
-  "title": "Emoji Songs & Who Am I?",
+  "title": "Emoji Songs",
   "format": "buzzer",
   "teams": false,
   "theme": "pine",

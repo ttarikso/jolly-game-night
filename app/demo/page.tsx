@@ -153,13 +153,13 @@ export default function DemoPage() {
         {/* Hero Banner */}
         <div className="text-center pt-4 pb-6">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-cran-600 text-white border border-white/30 px-4 py-1 text-xs font-extrabold uppercase tracking-wider shadow-md">
-            <RiPlayCircleLine className="size-4" /> Interactive Try-Before-You-Buy Simulator
+            <RiPlayCircleLine className="size-4" /> Interactive Live Demo
           </span>
           <h1 className="font-display text-3xl md:text-5xl mt-3 text-white">
-            Try Jolly Game Night Live! 🎄
+            Try Jolly Game Night 🎄
           </h1>
-          <p className="text-cream-100/85 max-w-2xl mx-auto mt-2 text-sm md:text-base">
-            See how the <b>Big Screen TV</b> and <b>Player&apos;s Phone</b> work together in real time. Pick your cartoon character, tap answers on the phone, and test all 4 Christmas game modes below!
+          <p className="text-cream-100/85 max-w-xl mx-auto mt-2 text-sm md:text-base">
+            Test the <b>TV screen</b> and <b>phone controller</b> together in real time.
           </p>
           <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
             <a
@@ -172,7 +172,7 @@ export default function DemoPage() {
               <RiShoppingBag3Line className="size-5" /> Buy on Etsy
             </a>
             <Link href="/redeem" className="btn btn-ghost text-sm px-4 py-3">
-              <RiKey2Line className="size-4" /> Already Purchased? Activate Order
+              <RiKey2Line className="size-4" /> Activate Order
             </Link>
           </div>
         </div>
@@ -180,11 +180,11 @@ export default function DemoPage() {
         {/* Mode Switcher Tabs */}
         <div className="flex flex-wrap justify-center gap-2 mb-6">
           {[
-            { id: "mc", label: "🎄 1. Live Trivia Quiz", sub: "Multiple choice on phones" },
-            { id: "top", label: "🔔 2. Holiday Top Answers", sub: "Survey board + strikes" },
-            { id: "board", label: "🎁 3. Holiday Quiz Board", sub: "Category grid + buzzers" },
-            { id: "buzzer", label: "🎅 4. Emoji & Song Buzzer", sub: "Fastest finger buzz-in" },
-            { id: "generator", label: "✨ 5. Question Generator", sub: "13 Christmas topics" },
+            { id: "mc", label: "🎄 Trivia Quiz", sub: "Multiple choice" },
+            { id: "top", label: "🔔 Family Feud", sub: "Top survey answers" },
+            { id: "board", label: "🎁 Jeopardy", sub: "5×5 category board" },
+            { id: "buzzer", label: "🎅 Speed Buzzer", sub: "Emoji & song clues" },
+            { id: "generator", label: "✨ Question Generator", sub: "13 holiday topics" },
           ].map((t) => {
             const active = mode === t.id;
             return (
@@ -374,7 +374,7 @@ export default function DemoPage() {
                   <div>
                     <div className="flex items-center justify-between mb-3">
                       <span className="text-xs font-bold uppercase tracking-wider text-white/80">
-                        Holiday Top Answers · Click tiles to flip!
+                        Family Feud · Click tiles to reveal
                       </span>
                       <span className="rounded-xl bg-black/40 border border-white/20 px-3 py-1 font-block text-xl text-white">
                         Bank: {feudRevealed.reduce((s, idx) => s + DEMO_FEUD.answers[idx].points, 0)} pts
@@ -468,7 +468,7 @@ export default function DemoPage() {
                   <div>
                     <div className="flex items-center justify-between mb-3">
                       <span className="text-xs font-bold uppercase tracking-wider text-white/80">
-                        Holiday Quiz Board · Pick any point tile!
+                        Christmas Jeopardy · Pick a tile
                       </span>
                     </div>
 
@@ -738,10 +738,10 @@ export default function DemoPage() {
               🎅 Instant Digital Access
             </span>
             <h2 className="font-display text-3xl md:text-4xl mt-2">
-              Ready to Host Your Own Christmas Party?
+              Ready to Host Your Christmas Party?
             </h2>
             <p className="text-white/90 mt-1 max-w-xl">
-              Unlock all <b>12 Ready-to-Play Christmas Game Packs</b>, the <b>13-Topic Question Generator</b>, <b>20 Cartoon Avatars</b>, and unlimited live rooms for your family, classroom, or office party!
+              Unlock all <b>12 Ready Packs</b>, the <b>Question Generator</b>, <b>20 Avatars</b>, and unlimited live rooms.
             </p>
           </div>
           <div className="flex flex-wrap gap-3 shrink-0">

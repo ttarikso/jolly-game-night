@@ -28,11 +28,11 @@ interface GameBlueprint {
 const GAME_BLUEPRINTS: GameBlueprint[] = [
   {
     id: "speed-trivia",
-    title: "Speed Christmas Trivia",
+    title: "Christmas Trivia",
     emoji: "🎯",
-    badge: "4 Choices · Timed",
-    desc: "Fast-paced Christmas quiz! Movies, songs, traditions & funny holiday facts.",
-    howItPlays: "Players tap A, B, C or D on their phones — faster answers score more points!",
+    badge: "4 Choices",
+    desc: "Movies, songs & holiday traditions.",
+    howItPlays: "Tap A, B, C or D on phones — fast answers score more.",
     format: "mc",
     topic: "mix",
     defaultCount: 10,
@@ -41,11 +41,11 @@ const GAME_BLUEPRINTS: GameBlueprint[] = [
   },
   {
     id: "fact-or-fiction",
-    title: "Fact or Elf Fiction (True / False)",
+    title: "True or False",
     emoji: "🤔",
-    badge: "50/50 · Rapid Fire",
-    desc: "Unbelievable Christmas myths vs. real history — can your guests spot the truth?",
-    howItPlays: "Two big buttons on every phone: TRUE or FALSE!",
+    badge: "50 / 50",
+    desc: "Spot real Christmas facts vs. myths.",
+    howItPlays: "Two big buttons on every phone: TRUE or FALSE.",
     format: "mc",
     topic: "truefalse",
     defaultCount: 8,
@@ -54,11 +54,11 @@ const GAME_BLUEPRINTS: GameBlueprint[] = [
   },
   {
     id: "would-you-rather",
-    title: "Would You Rather: Holiday Dilemma",
+    title: "Would You Rather",
     emoji: "⚖️",
-    badge: "Icebreaker · 2 Choices",
-    desc: "Hilarious Christmas dilemmas that get the whole living room laughing and debating.",
-    howItPlays: "Everyone picks their side on their phone to see what the room prefers!",
+    badge: "Icebreaker",
+    desc: "Funny holiday dilemmas for the group.",
+    howItPlays: "Everyone votes on their phone to see what the room picks.",
     format: "mc",
     topic: "would_you_rather",
     defaultCount: 6,
@@ -67,11 +67,11 @@ const GAME_BLUEPRINTS: GameBlueprint[] = [
   },
   {
     id: "party-confessions",
-    title: "Holiday Habits & Party Poll",
+    title: "Holiday Poll",
     emoji: "🎭",
-    badge: "Funny Stats · Crowd Pleaser",
-    desc: "Secret gift-peeking, re-gifting fruitcakes & funny Christmas family habits.",
-    howItPlays: "Players guess the most shocking real-life Christmas survey stats on their phones!",
+    badge: "Party Stats",
+    desc: "Guess real Christmas survey habits.",
+    howItPlays: "Players guess the most surprising holiday survey stats.",
     format: "mc",
     topic: "most_likely",
     defaultCount: 6,
@@ -80,11 +80,11 @@ const GAME_BLUEPRINTS: GameBlueprint[] = [
   },
   {
     id: "emoji-movies",
-    title: "Emoji Christmas Movie Decoder",
+    title: "Emoji Movies",
     emoji: "🍿",
-    badge: "Visual · Phone Buzzers",
-    desc: "Giant emojis appear on the TV screen — decode the Christmas movie title first!",
-    howItPlays: "Phones turn into giant red BUZZERS! Fastest player shouts the movie.",
+    badge: "Buzzer",
+    desc: "Guess the Christmas movie from emojis.",
+    howItPlays: "First player to hit their phone buzzer shouts the movie.",
     format: "buzzer",
     topic: "emoji_movies",
     defaultCount: 8,
@@ -93,11 +93,11 @@ const GAME_BLUEPRINTS: GameBlueprint[] = [
   },
   {
     id: "emoji-songs",
-    title: "Emoji Holiday Song Challenge",
+    title: "Emoji Songs",
     emoji: "🎶",
-    badge: "Music · Phone Buzzers",
-    desc: "Can your guests name the Christmas carol or pop hit just from the emojis?",
-    howItPlays: "First player to hit their phone buzzer names (or sings!) the song.",
+    badge: "Buzzer",
+    desc: "Name the holiday song from emojis.",
+    howItPlays: "First player to buzz names or sings the song.",
     format: "buzzer",
     topic: "emoji_songs",
     defaultCount: 8,
@@ -106,11 +106,11 @@ const GAME_BLUEPRINTS: GameBlueprint[] = [
   },
   {
     id: "finish-lyric",
-    title: "Finish the Christmas Lyric",
+    title: "Finish the Lyric",
     emoji: "🎤",
-    badge: "Karaoke · Sing-Along",
-    desc: "Show a famous opening line — first player to buzz belts out the next line!",
-    howItPlays: "Phones are buzzers; host marks Right or Wrong on the big screen.",
+    badge: "Sing-Along",
+    desc: "Buzz in and finish the Christmas song.",
+    howItPlays: "First player to buzz sings the next line.",
     format: "buzzer",
     topic: "lyrics",
     defaultCount: 6,
@@ -119,11 +119,11 @@ const GAME_BLUEPRINTS: GameBlueprint[] = [
   },
   {
     id: "family-feud",
-    title: "Holiday Top Answers Showdown",
+    title: "Family Feud",
     emoji: "👨‍👩‍👧‍👦",
-    badge: "Teams · Top Survey Answers",
-    desc: "Guess the most popular holiday survey answers, avoid 3 strikes, and bank the points!",
-    howItPlays: "Two teams face off with phone buzzers while tiles flip on the TV.",
+    badge: "Top Answers",
+    desc: "Guess the top survey answers on the board.",
+    howItPlays: "Teams buzz in while survey tiles flip on the TV.",
     format: "top",
     topic: "feud_family",
     defaultCount: 6,
@@ -132,11 +132,11 @@ const GAME_BLUEPRINTS: GameBlueprint[] = [
   },
   {
     id: "jeopardy-board",
-    title: "Big Holiday Quiz Board",
+    title: "Christmas Jeopardy",
     emoji: "🎛️",
-    badge: "5 Categories · 100–500 Pts",
-    desc: "Categories & point tiles on the big screen, plus a Final Wager round at the end!",
-    howItPlays: "Teams pick a category and point value, then buzz in on their phones.",
+    badge: "5×5 Board",
+    desc: "5 categories, 100–500 pts & Final Wager.",
+    howItPlays: "Pick a category and point tile, then buzz in on phones.",
     format: "board",
     topic: "mix",
     defaultCount: 5,
@@ -145,11 +145,11 @@ const GAME_BLUEPRINTS: GameBlueprint[] = [
   },
   {
     id: "riddles-mystery",
-    title: "Santa's Riddles & Who Am I?",
+    title: "Holiday Riddles",
     emoji: "🎁",
-    badge: "Brainteasers · 3 Clues",
-    desc: "Clever North Pole riddles and 3-clue holiday character mysteries!",
-    howItPlays: "Read the riddle on screen — fastest thinker buzzes in on their phone!",
+    badge: "Who Am I?",
+    desc: "North Pole riddles & character clues.",
+    howItPlays: "Read the clue on TV — fastest player buzzes in.",
     format: "buzzer",
     topic: "riddles",
     defaultCount: 8,
@@ -159,11 +159,11 @@ const GAME_BLUEPRINTS: GameBlueprint[] = [
 ];
 
 const AUDIENCES = [
-  { id: "family", label: "👨‍👩‍👧‍👦 Family & All Ages", topicOverride: "" },
-  { id: "friends", label: "🥳 Friends & House Party", topicOverride: "funny" },
-  { id: "office", label: "🥂 Office Christmas Party", topicOverride: "party" },
-  { id: "kids", label: "🦌 Kids & Classroom", topicOverride: "kids" },
-  { id: "movies", label: "🎬 Movie & Music Lovers", topicOverride: "movies" },
+  { id: "family", label: "👨‍👩‍👧‍👦 Family", topicOverride: "" },
+  { id: "friends", label: "🥳 Friends", topicOverride: "funny" },
+  { id: "office", label: "🥂 Office", topicOverride: "party" },
+  { id: "kids", label: "🦌 Kids", topicOverride: "kids" },
+  { id: "movies", label: "🎬 Movies & Music", topicOverride: "movies" },
 ];
 
 function Dashboard() {
@@ -273,20 +273,20 @@ function Dashboard() {
         <div className="rounded-3xl bg-gradient-to-r from-cran-700 via-cran-600 to-pine-800 border-2 border-gold-400/80 p-6 mb-8 shadow-xl flex flex-wrap items-center justify-between gap-4">
           <div>
             <span className="inline-block text-xs font-bold uppercase tracking-widest bg-gold-400 text-ink px-3 py-1 rounded-full">
-              🎅 Welcome to Your Christmas Game Studio
+              🎅 Game Studio
             </span>
-            <h1 className="font-display text-4xl md:text-5xl text-cream-50 mt-2">
-              What kind of Christmas game do you want to host?
+            <h1 className="font-display text-3xl md:text-5xl text-cream-50 mt-2">
+              Create Your Christmas Game
             </h1>
             <p className="text-cream-100/90 text-sm md:text-base mt-1">
-              Signed in as <b>{email}</b> · Pick your group &amp; game style below — when players scan the QR code, they&apos;ll pick from 20 cartoon holiday avatars and join the lobby!
+              Signed in as <b>{email}</b> · Pick a game below to customize or launch live on TV.
             </p>
           </div>
           <button
             className="btn btn-ghost text-xs !py-2 !px-3.5"
             onClick={() => setShowKey(!showKey)}
           >
-            {showKey ? `Key: ${getKey()}` : "🔑 Show Access Key"}
+            {showKey ? `Key: ${getKey()}` : "🔑 Access Key"}
           </button>
         </div>
 
@@ -301,7 +301,7 @@ function Dashboard() {
                 1
               </span>
               <h2 className="font-serif text-xl md:text-2xl text-gold-300">
-                Who are you playing with tonight?
+                Who&apos;s Playing?
               </h2>
             </div>
             <div className="flex flex-wrap gap-2.5 mt-3">
@@ -332,7 +332,7 @@ function Dashboard() {
                 2
               </span>
               <h2 className="font-serif text-xl md:text-2xl text-gold-300">
-                Choose your Christmas Game Mode (10 Different Games)
+                Pick a Game Mode
               </h2>
             </div>
             <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-3 mt-3.5">
@@ -449,8 +449,8 @@ function Dashboard() {
                 className="btn btn-gold text-base px-6 py-3.5 shadow-lg"
               >
                 {busy === "build-edit"
-                  ? "Building game…"
-                  : "✏️ Create & Customize Questions"}
+                  ? "Building…"
+                  : "✏️ Edit Questions"}
               </button>
               <button
                 type="button"
@@ -459,8 +459,8 @@ function Dashboard() {
                 className="btn btn-cran text-base px-7 py-3.5 shadow-xl border border-gold-400/60"
               >
                 {busy === "build-play"
-                  ? "Opening lobby…"
-                  : "▶ Create & Launch Live Lobby Now!"}
+                  ? "Opening…"
+                  : "▶ Play Now"}
               </button>
             </div>
           </div>
@@ -471,10 +471,10 @@ function Dashboard() {
           <div className="flex items-center justify-between">
             <div>
               <h2 className="font-display text-3xl md:text-4xl text-gold-300">
-                🎄 My Saved Games ({games?.length ?? 0})
+                🎄 My Games ({games?.length ?? 0})
               </h2>
               <p className="text-sm text-cream-200/80">
-                Your created games. Click <b>Play live</b> to open the big-screen QR lobby or <b>Edit</b> to add/generate more questions.
+                Click <b>Play live</b> to open the TV lobby or <b>Edit</b> to customize questions.
               </p>
             </div>
           </div>
@@ -483,7 +483,7 @@ function Dashboard() {
             {games === null && <p className="text-cream-200/70">Loading your games…</p>}
             {games?.length === 0 && (
               <div className="col-span-full rounded-2xl bg-white/8 border border-white/15 p-6 text-center text-cream-100">
-                You haven&apos;t saved a game yet — use the <b>Christmas Game Builder</b> above or pick one of the 12 packs below!
+                No saved games yet — pick a game above or choose a ready pack below.
               </div>
             )}
             {games?.map((g, idx) => (
@@ -526,13 +526,13 @@ function Dashboard() {
           <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
             <div>
               <span className="text-xs font-bold uppercase tracking-wider bg-gold-400 text-ink px-2.5 py-0.5 rounded-full">
-                🎭 Player Lobby Experience
+                🎭 Player Characters
               </span>
               <h3 className="font-display text-3xl text-cream-50 mt-1">
-                20 Cartoon Holiday Avatars Included!
+                20 Holiday Avatars
               </h3>
               <p className="text-sm text-cream-200/85">
-                When your guests scan the QR code on their phone, they pick one of these 20 cartoon characters and pop up live on your TV screen:
+                Guests pick a character when they scan the QR code on their phone.
               </p>
             </div>
           </div>
@@ -557,10 +557,10 @@ function Dashboard() {
         {/* 12 READY-TO-PLAY CHRISTMAS PACKS */}
         <section className="mt-14">
           <h2 className="font-display text-3xl md:text-4xl text-gold-300">
-            🎁 12 Ready-to-Play Christmas Game Packs
+            🎁 12 Ready Packs
           </h2>
           <p className="text-cream-200/80 text-sm">
-            Want a pre-built pack immediately? Click any pack below to add it to your games and customize or play right away.
+            Click any pack to add it to your games and play immediately.
           </p>
           <div className="mt-5 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {TEMPLATES.map((t, i) => (
@@ -568,7 +568,7 @@ function Dashboard() {
                 key={t.slug}
                 disabled={!!busy}
                 onClick={() => create({ template: t.slug }, t.slug)}
-                className={`text-left rounded-2xl p-5 border-2 transition !min-h-40 flex flex-col justify-between shadow-lg ${
+                className={`text-left rounded-2xl p-5 border-2 transition !min-h-36 flex flex-col justify-between shadow-lg ${
                   i % 2 === 0
                     ? "bg-gradient-to-br from-pine-800 to-pine-950 border-gold-400/50 hover:border-gold-400"
                     : "bg-gradient-to-br from-cran-600 to-cran-700 border-gold-400/50 hover:border-gold-400"
@@ -581,7 +581,7 @@ function Dashboard() {
                   <h3 className="font-serif text-2xl text-white mt-2">{t.title}</h3>
                 </div>
                 <p className="text-sm text-gold-300 font-bold mt-4">
-                  {busy === t.slug ? "Creating…" : "+ Add Pack to My Games →"}
+                  {busy === t.slug ? "Creating…" : "+ Add Pack →"}
                 </p>
               </button>
             ))}
