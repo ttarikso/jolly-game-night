@@ -1,15 +1,12 @@
 import Link from "next/link";
 import {
-  RiSparkling2Fill,
   RiKey2Line,
   RiSmartphoneLine,
   RiTv2Line,
   RiEdit2Line,
-  RiPlayCircleLine,
-  RiShoppingBag3Line,
 } from "@remixicon/react";
-import { Header, Logo, Stage } from "@/components/ui";
-import { HomeShowcase } from "@/components/HomeShowcase";
+import { Header, Stage } from "@/components/ui";
+import { FluidHero } from "@/components/FluidHero";
 import { BRAND } from "@/lib/brand";
 
 const STEPS = [
@@ -23,13 +20,13 @@ const STEPS = [
     icon: RiEdit2Line,
     step: "02",
     title: "Pick Any of 9 Games",
-    desc: "Choose from 17 ready Christmas packs or customize questions in seconds.",
+    desc: "Choose from 17 ready Christmas packs or customize your own questions in seconds.",
   },
   {
     icon: RiTv2Line,
     step: "03",
     title: "Play Live on TV",
-    desc: "Show on TV or Zoom. Guests scan the QR code and play from their phone.",
+    desc: "Put the game on your TV or Zoom. Guests scan the QR code and play from their phone.",
   },
 ];
 
@@ -67,59 +64,27 @@ export default function Home() {
         }
       />
 
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 pb-24">
-        {/* Clean Focused Hero — Only ONE Buy on Etsy button */}
-        <section className="relative text-center pt-12 pb-6">
-          <div className="mb-5 flex justify-center">
-            <span className="inline-flex items-center gap-2 rounded-full bg-white/8 border border-gold-400/30 px-4 py-1.5 text-xs font-bold text-gold-300 backdrop-blur-sm shadow-sm">
-              <RiSparkling2Fill className="size-3.5 text-gold-400" />
-              9 Interactive Games · 17 Ready Packs · Up to 100+ Players
-            </span>
-          </div>
+      {/* Full-bleed Auto-Flowing + Clickable 9-Game Fluid Hero */}
+      <FluidHero />
 
-          <Logo size="lg" />
-
-          <p className="mt-4 text-base sm:text-xl text-cream-100/85 max-w-xl mx-auto font-normal leading-relaxed">
-            {BRAND.tagline}
-          </p>
-
-          <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
-            <a
-              href={BRAND.etsy}
-              target="_blank"
-              rel="noreferrer"
-              style={{ backgroundColor: "#F1641E", color: "#FFFFFF" }}
-              className="btn text-base font-extrabold px-8 py-3.5 shadow-[0_10px_30px_rgba(241,100,30,0.35)] hover:brightness-110 border border-white/25"
-            >
-              <RiShoppingBag3Line className="size-5" /> Buy on Etsy
-            </a>
-            <Link
-              href="/demo"
-              className="btn btn-ghost text-base px-7 py-3.5 backdrop-blur-sm"
-            >
-              <RiPlayCircleLine className="size-5 text-gold-300" /> Try Live Demo
-            </Link>
-          </div>
-
-          <div className="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5 text-xs sm:text-sm text-cream-200/75">
-            <Link href="/redeem" className="inline-flex items-center gap-1.5 hover:text-gold-300 transition underline underline-offset-4 decoration-white/25">
-              <RiKey2Line className="size-3.5" /> Already purchased? Activate Order
-            </Link>
-            <span className="text-white/25">•</span>
-            <Link href="/join" className="inline-flex items-center gap-1.5 hover:text-gold-300 transition underline underline-offset-4 decoration-white/25">
-              <RiSmartphoneLine className="size-3.5" /> Joining a party? Enter Room PIN
-            </Link>
-          </div>
-        </section>
-
-        {/* Interactive 9-Game Tab Bar Showcase */}
-        <HomeShowcase />
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 pb-20">
+        {/* Quick action strip for buyers & players */}
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs sm:text-sm text-cream-200/80">
+          <span>✨ 9 Interactive Games · 17 Ready Packs · Up to 100+ Players · Zero App Downloads</span>
+          <span className="hidden sm:inline text-white/25">|</span>
+          <Link href="/redeem" className="inline-flex items-center gap-1.5 text-gold-300 hover:text-white transition font-semibold">
+            <RiKey2Line className="size-3.5" /> Already purchased? Activate Order →
+          </Link>
+          <Link href="/join" className="inline-flex items-center gap-1.5 text-cream-100 hover:text-gold-300 transition font-semibold">
+            <RiSmartphoneLine className="size-3.5" /> Have a PIN? Join Game →
+          </Link>
+        </div>
 
         {/* 3 Clean Steps */}
-        <section className="mt-16">
+        <section className="mt-14">
           <div className="text-center mb-8">
             <p className="text-xs font-extrabold uppercase tracking-[0.22em] text-gold-300">
-              Zero App Downloads · Works on Any TV, Laptop or Zoom
+              Works on Any TV, Laptop, Tablet or Zoom
             </p>
             <h2 className="font-display text-3xl md:text-4xl text-cream-50 mt-2">
               Ready to Play in 60 Seconds
@@ -147,7 +112,7 @@ export default function Home() {
           </div>
         </section>
 
-        <footer className="mt-20 pt-8 border-t border-white/10 text-center text-xs text-cream-200/60">
+        <footer className="mt-16 pt-8 border-t border-white/10 text-center text-xs text-cream-200/60">
           © {new Date().getFullYear()} {BRAND.name} · Powered by{" "}
           <a className="underline hover:text-gold-300 transition" href={BRAND.etsyShop} target="_blank" rel="noreferrer">
             {BRAND.shop}
