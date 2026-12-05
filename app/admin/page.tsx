@@ -139,6 +139,7 @@ export default function Admin() {
               <p className="text-body-regular text-ink/70">
                 Paste order numbers (one per line) or paste the entire{" "}
                 <b>Etsy → Shop Manager → Settings → Options → Download Data → Orders</b> CSV file.
+                {" "}For a <b>Secret Santa</b> order, write <code>SANTA</code> before the number (e.g. <code>SANTA 3456789012</code>).
               </p>
               <textarea
                 className="input h-36 font-mono text-sm"

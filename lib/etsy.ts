@@ -135,7 +135,16 @@ export interface EtsyReceipt {
  * Verify an Etsy receipt with an 8-second timeout.
  * Validates receipt existence, shop ownership, listing membership, payment and cancellation.
  */
-export async function verifyReceipt(orderId: string): Promise<EtsyVerdict> {
+export type Product = "game" | "santa";
+
+const SANTA_DEFAULT_LISTING_IDS: string[] = []; // add Secret Santa listing IDs here or via ETSY_SANTA_LISTING_IDS
+
+function santaListingIds() {
+  const raw = (process.env.ETSY_SANTA_LISTING_IDS || "").trim();
+  return raw ? raw.split(",").map((s) => s.trim()).filter(Boolean) : SANTA_DEFAULT_LISTING_IDS;
+}
+
+export async function verifyReceipt(orderId: string, product: Product = "game"): Promise<EtsyVerdict> {
   const receiptId = String(orderId || "").trim();
   if (!/^\d{6,14}$/.test(receiptId) || parseInt(receiptId, 10) <= 0) {
     return { ok: false, reason: "not_found" };
@@ -208,13 +217,13 @@ export async function verifyReceipt(orderId: string): Promise<EtsyVerdict> {
     return { ok: false, reason: "unpaid" };
   }
 
-  const validListingIds = new Set(env.listingIds.map((id) => String(id)));
+  const validListingIds = new Set((product === "santa" ? santaListingIds() : env.listingIds).map((id) => String(id)));
+  const titleRe =
+    product === "santa"
+      ? /secret santa|white elephant|gift exchange|whole shop/i
+      : /interactive.*christmas|phone buzzer|holiday top answers|emoji movie.*buzzer|whole shop/i;
   const txs = receipt.transactions || [];
-  const matchingTxs = txs.filter(
-    (t) =>
-      validListingIds.has(String(t.listing_id)) ||
-      /interactive.*christmas|phone buzzer|holiday top answers|emoji movie.*buzzer|whole shop/i.test(t.title || "")
-  );
+  const matchingTxs = txs.filter((t) => validListingIds.has(String(t.listing_id)) || titleRe.test(t.title || ""));
 
   if (matchingTxs.length === 0) {
     return { ok: false, reason: "other_listing" };
