@@ -22,6 +22,7 @@ create table if not exists games (
   updated_at timestamptz not null default now()
 );
 create index if not exists games_license_idx on games(license_id);
+create index if not exists games_license_updated_idx on games(license_id, updated_at desc);
 
 create table if not exists rooms (
   pin text primary key,
@@ -29,6 +30,8 @@ create table if not exists rooms (
   license_id uuid not null references licenses(id) on delete cascade,
   created_at timestamptz not null default now()
 );
+create index if not exists rooms_game_id_idx on rooms(game_id);
+create index if not exists rooms_license_id_idx on rooms(license_id);
 
 -- Only the server (service role) touches these tables. Browsers never read them directly.
 alter table licenses enable row level security;
