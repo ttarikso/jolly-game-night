@@ -5,42 +5,33 @@ import {
   RiSmartphoneLine,
   RiTv2Line,
   RiEdit2Line,
-  RiQuestionAnswerLine,
-  RiGridFill,
-  RiTrophyLine,
-  RiNotificationBadgeLine,
   RiPlayCircleLine,
   RiShoppingBag3Line,
 } from "@remixicon/react";
 import { Header, Logo, Stage } from "@/components/ui";
-import { Chip } from "@/components/base/badges/chip";
+import { HomeShowcase } from "@/components/HomeShowcase";
 import { BRAND } from "@/lib/brand";
-import { FORMAT_INFO, Format } from "@/lib/types";
 
 const STEPS = [
   {
     icon: RiKey2Line,
-    title: "1. Activate Order",
-    desc: "Enter your Etsy order number once to unlock your studio.",
+    step: "01",
+    title: "Activate Order",
+    desc: "Enter your Etsy order number once to unlock your private Game Studio instantly.",
   },
   {
     icon: RiEdit2Line,
-    title: "2. Pick a Game",
-    desc: "Choose a ready pack or generate fresh questions in one click.",
+    step: "02",
+    title: "Pick Any of 9 Games",
+    desc: "Choose from 17 ready Christmas packs or customize questions in seconds.",
   },
   {
     icon: RiTv2Line,
-    title: "3. Play on TV",
-    desc: "Display on TV or Zoom. Guests scan the QR code to join.",
+    step: "03",
+    title: "Play Live on TV",
+    desc: "Show on TV or Zoom. Guests scan the QR code and play from their phone.",
   },
 ];
-
-const FORMAT_ICONS: Record<Format, typeof RiQuestionAnswerLine> = {
-  mc: RiQuestionAnswerLine,
-  board: RiGridFill,
-  top: RiTrophyLine,
-  buzzer: RiNotificationBadgeLine,
-};
 
 export default function Home() {
   return (
@@ -48,116 +39,118 @@ export default function Home() {
       <Header
         right={
           <>
-            <a
-              href={BRAND.etsy}
-              target="_blank"
-              rel="noreferrer"
-              style={{ backgroundColor: "#F1641E", borderColor: "#FFFFFF", color: "#FFFFFF" }}
-              className="btn text-xs sm:text-sm font-extrabold !px-3 !py-1.5 sm:!px-5 sm:!py-2.5 shadow-md hover:brightness-110"
+            <Link
+              href="/demo"
+              className="px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold text-cream-100/85 hover:text-white hover:bg-white/10 transition"
             >
-              <RiShoppingBag3Line className="size-4" /> Buy on Etsy
-            </a>
-            <Link href="/demo" className="btn btn-cran text-xs sm:text-sm !px-3 !py-1.5 sm:!px-5 sm:!py-2.5">
-              <RiPlayCircleLine className="size-4" /> <span className="hidden sm:inline">Try Live</span> Demo
+              Live Demo
             </Link>
-            <Link href="/join" className="btn btn-ghost text-xs sm:text-sm !px-3 !py-1.5 sm:!px-5 sm:!py-2.5">
-              <RiSmartphoneLine className="size-4" /> Join<span className="hidden sm:inline"> with PIN</span>
+            <Link
+              href="/join"
+              className="px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold text-cream-100/85 hover:text-white hover:bg-white/10 transition"
+            >
+              Join PIN
             </Link>
-            <Link href="/dashboard" className="btn btn-gold text-xs sm:text-sm !px-3.5 !py-1.5 sm:!px-5 sm:!py-2.5">
-              My Games
+            <Link
+              href="/redeem"
+              className="hidden sm:inline-flex px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold text-cream-100/85 hover:text-white hover:bg-white/10 transition"
+            >
+              Activate
+            </Link>
+            <Link
+              href="/dashboard"
+              className="btn btn-gold text-xs sm:text-sm !px-4 !py-2 shadow-sm"
+            >
+              My Studio
             </Link>
           </>
         }
       />
-      <main className="max-w-6xl mx-auto px-5 pb-24">
-        <section className="text-center pt-10 pb-14">
+
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 pb-24">
+        {/* Clean Focused Hero — Only ONE Buy on Etsy button */}
+        <section className="relative text-center pt-12 pb-6">
           <div className="mb-5 flex justify-center">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 border border-white/15 px-3.5 py-1 text-caption-1-semibold text-gold-300 backdrop-blur-sm">
+            <span className="inline-flex items-center gap-2 rounded-full bg-white/8 border border-gold-400/30 px-4 py-1.5 text-xs font-bold text-gold-300 backdrop-blur-sm shadow-sm">
               <RiSparkling2Fill className="size-3.5 text-gold-400" />
-              12 Ready Packs · Instant Question Generator
+              9 Interactive Games · 17 Ready Packs · Up to 100+ Players
             </span>
           </div>
+
           <Logo size="lg" />
-          <p className="mt-5 text-lg md:text-xl text-cream-100/90 max-w-2xl mx-auto font-normal leading-relaxed">
+
+          <p className="mt-4 text-base sm:text-xl text-cream-100/85 max-w-xl mx-auto font-normal leading-relaxed">
             {BRAND.tagline}
           </p>
-          <div className="mt-8 flex flex-wrap gap-3 justify-center">
+
+          <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
             <a
               href={BRAND.etsy}
               target="_blank"
               rel="noreferrer"
-              style={{ backgroundColor: "#F1641E", borderColor: "#FFFFFF", color: "#FFFFFF" }}
-              className="btn text-base font-extrabold px-7 py-3.5 shadow-lg hover:brightness-110"
+              style={{ backgroundColor: "#F1641E", color: "#FFFFFF" }}
+              className="btn text-base font-extrabold px-8 py-3.5 shadow-[0_10px_30px_rgba(241,100,30,0.35)] hover:brightness-110 border border-white/25"
             >
               <RiShoppingBag3Line className="size-5" /> Buy on Etsy
             </a>
-            <Link href="/demo" className="btn btn-cran text-base px-7 py-3.5 shadow-lg">
-              <RiPlayCircleLine className="size-5" /> Try Live Demo
-            </Link>
-            <Link href="/redeem" className="btn btn-ghost text-base px-7 py-3.5 shadow-lg">
-              <RiKey2Line className="size-5" /> Activate Order
-            </Link>
-            <Link href="/join" className="btn btn-ghost text-base px-7 py-3.5">
-              <RiSmartphoneLine className="size-5" /> Join Game
+            <Link
+              href="/demo"
+              className="btn btn-ghost text-base px-7 py-3.5 backdrop-blur-sm"
+            >
+              <RiPlayCircleLine className="size-5 text-gold-300" /> Try Live Demo
             </Link>
           </div>
-          <p className="mt-4 text-caption-1-medium text-cream-200/70">
-            For family nights, office parties, classrooms &amp; Zoom · No app or login needed.
-          </p>
+
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5 text-xs sm:text-sm text-cream-200/75">
+            <Link href="/redeem" className="inline-flex items-center gap-1.5 hover:text-gold-300 transition underline underline-offset-4 decoration-white/25">
+              <RiKey2Line className="size-3.5" /> Already purchased? Activate Order
+            </Link>
+            <span className="text-white/25">•</span>
+            <Link href="/join" className="inline-flex items-center gap-1.5 hover:text-gold-300 transition underline underline-offset-4 decoration-white/25">
+              <RiSmartphoneLine className="size-3.5" /> Joining a party? Enter Room PIN
+            </Link>
+          </div>
         </section>
 
-        <section className="grid md:grid-cols-3 gap-4">
-          {STEPS.map((s) => {
-            const Icon = s.icon;
-            return (
-              <div
-                key={s.title}
-                className="rounded-3xl bg-white/8 border border-white/15 p-6 backdrop-blur-md transition hover:border-white/40"
-              >
-                <div className="w-11 h-11 rounded-2xl bg-cran-600 text-white grid place-items-center shadow-sm">
-                  <Icon className="size-5" />
-                </div>
-                <h3 className="mt-4 font-serif text-xl text-white">{s.title}</h3>
-                <p className="mt-2 text-body-regular text-cream-100/85 leading-relaxed">{s.desc}</p>
-              </div>
-            );
-          })}
-        </section>
+        {/* Interactive 9-Game Tab Bar Showcase */}
+        <HomeShowcase />
 
+        {/* 3 Clean Steps */}
         <section className="mt-16">
           <div className="text-center mb-8">
-            <Chip color="rose" variant="caption" className="uppercase tracking-wider">
-              Interactive Game Modes
-            </Chip>
-            <h2 className="font-display text-3xl md:text-4xl mt-2">Four Ways to Play Live</h2>
+            <p className="text-xs font-extrabold uppercase tracking-[0.22em] text-gold-300">
+              Zero App Downloads · Works on Any TV, Laptop or Zoom
+            </p>
+            <h2 className="font-display text-3xl md:text-4xl text-cream-50 mt-2">
+              Ready to Play in 60 Seconds
+            </h2>
           </div>
-          <div className="grid sm:grid-cols-2 gap-4">
-            {(Object.keys(FORMAT_INFO) as Format[]).map((f) => {
-              const Icon = FORMAT_ICONS[f];
+          <div className="grid md:grid-cols-3 gap-4">
+            {STEPS.map((s) => {
+              const Icon = s.icon;
               return (
-                <div key={f} className="card p-6 flex gap-4 items-start">
-                  <div className="w-12 h-12 rounded-2xl bg-cran-600/10 text-cran-600 grid place-items-center shrink-0 mt-0.5">
-                    <Icon className="size-6" />
-                  </div>
-                  <div>
-                    <h3 className="font-serif text-xl text-cran-600">{FORMAT_INFO[f].name}</h3>
-                    <p className="mt-1.5 text-body-regular text-ink/80">{FORMAT_INFO[f].blurb}</p>
-                    <div className="mt-3">
-                      <Chip color="lime" variant="caption">
-                        📱 {FORMAT_INFO[f].phones}
-                      </Chip>
+                <div
+                  key={s.title}
+                  className="rounded-3xl bg-white/[0.06] border border-white/12 p-6 backdrop-blur-md transition hover:border-gold-400/40"
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-cran-500 to-cran-700 text-white grid place-items-center shadow-md border border-white/15">
+                      <Icon className="size-5" />
                     </div>
+                    <span className="font-block text-2xl text-gold-400/35">{s.step}</span>
                   </div>
+                  <h3 className="mt-4 font-serif text-xl text-cream-50">{s.title}</h3>
+                  <p className="mt-1.5 text-sm text-cream-100/75 leading-relaxed">{s.desc}</p>
                 </div>
               );
             })}
           </div>
         </section>
 
-        <footer className="mt-20 text-center text-caption-1-regular text-cream-200/60">
-          © {new Date().getFullYear()} {BRAND.shop} ·{" "}
-          <a className="underline hover:text-gold-300 transition" href={BRAND.etsy}>
-            Etsy Shop
+        <footer className="mt-20 pt-8 border-t border-white/10 text-center text-xs text-cream-200/60">
+          © {new Date().getFullYear()} {BRAND.name} · Powered by{" "}
+          <a className="underline hover:text-gold-300 transition" href={BRAND.etsyShop} target="_blank" rel="noreferrer">
+            {BRAND.shop}
           </a>
         </footer>
       </main>

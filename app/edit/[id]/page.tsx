@@ -3,9 +3,21 @@ import { use, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Header, Stage } from "@/components/ui";
 import { api } from "@/lib/realtime";
-import type { Game, McData, BoardData, TopData, BuzzerData } from "@/lib/types";
+import type {
+  Game,
+  McData,
+  BoardData,
+  TopData,
+  BuzzerData,
+  BingoData,
+  MostLikelyData,
+  ImpostorData,
+  WheelData,
+  PriceData,
+} from "@/lib/types";
 import { FORMAT_INFO } from "@/lib/types";
 import { McEditor, BoardEditor, TopEditor, BuzzerEditor } from "@/components/editors";
+import { BingoEditor, MostLikelyEditor, ImpostorEditor, WheelEditor, PriceEditor } from "@/components/new-editors";
 
 const THEMES = [
   ["pine", "🌲 Pine Forest Green"],
@@ -73,17 +85,22 @@ export default function EditPage({ params }: { params: Promise<{ id: string }> }
             <select className="input mt-1" value={g.theme} onChange={(e) => update({ theme: e.target.value })}>
               {THEMES.map(([v, n]) => <option key={v} value={v}>{n}</option>)}
             </select></label>
-          {g.format !== "top" && g.format !== "mc" ? (
+          {g.format === "board" || g.format === "buzzer" || g.format === "wheel" ? (
             <label className="flex items-center gap-2 pb-3 text-ink font-semibold">
               <input type="checkbox" className="w-5 h-5 accent-cran-600" checked={g.teams} onChange={(e) => update({ teams: e.target.checked })} /> Play in teams
             </label>
-          ) : <span className="text-sm text-ink/60 pb-3">{g.format === "top" ? "Always played in teams" : "Everyone plays for themselves"}</span>}
+          ) : <span className="text-sm text-ink/60 pb-3">{g.format === "top" ? "Always played in teams" : "Everyone plays individually"}</span>}
         </div>
         <div className="mt-6">
           {g.format === "mc" && <McEditor data={g.data as McData} onChange={setData} />}
           {g.format === "board" && <BoardEditor data={g.data as BoardData} onChange={setData} />}
           {g.format === "top" && <TopEditor data={g.data as TopData} onChange={setData} />}
           {g.format === "buzzer" && <BuzzerEditor data={g.data as BuzzerData} onChange={setData} />}
+          {g.format === "bingo" && <BingoEditor data={g.data as BingoData} onChange={setData} />}
+          {g.format === "mostlikely" && <MostLikelyEditor data={g.data as MostLikelyData} onChange={setData} />}
+          {g.format === "impostor" && <ImpostorEditor data={g.data as ImpostorData} onChange={setData} />}
+          {g.format === "wheel" && <WheelEditor data={g.data as WheelData} onChange={setData} />}
+          {g.format === "price" && <PriceEditor data={g.data as PriceData} onChange={setData} />}
         </div>
       </main>
     </Stage>

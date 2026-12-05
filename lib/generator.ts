@@ -1,4 +1,5 @@
 import type { Format, McQuestion, BuzzerQuestion, BoardCategory, TopRound, GameData } from "./types";
+import { generateNewFormatData } from "./new-games-data";
 
 export interface GenTopic {
   id: string;
@@ -904,6 +905,8 @@ export function generateTopRounds(topic: string, count: number, existingQuestion
 }
 
 export function generateFullGameData(format: Format, topic: string, count: number): GameData {
+  const newData = generateNewFormatData(format, count);
+  if (newData) return newData;
   if (format === "mc") {
     return { questions: generateMcQuestions(topic, count) };
   }

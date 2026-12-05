@@ -15,7 +15,7 @@ create table if not exists games (
   id uuid primary key default gen_random_uuid(),
   license_id uuid not null references licenses(id) on delete cascade,
   title text not null,
-  format text not null check (format in ('mc','board','top','buzzer')),
+  format text not null check (format in ('mc','board','top','buzzer','bingo','mostlikely','impostor','wheel','price')),
   theme text not null default 'pine',
   teams boolean not null default false,
   data jsonb not null,

@@ -1,11 +1,11 @@
-import type { Format } from "./types";
+import type { Format, BingoItem } from "./types";
 
 /* Messages between the host screen (authoritative) and player phones. */
 
 export interface PPlayer { id: string; name: string; team: number | null; score: number; avatar?: string }
 export interface PTeam { name: string; score: number }
 
-export type Phase = "lobby" | "q" | "reveal" | "scores" | "board" | "final" | "end";
+export type Phase = "lobby" | "q" | "vote" | "reveal" | "scores" | "board" | "final" | "end";
 
 export interface PublicState {
   v: number;
@@ -17,16 +17,55 @@ export interface PublicState {
   players: PPlayer[];
   phase: Phase;
   qKey: string; // changes for every new question / round, lets phones reset
-  label: string; // e.g. "Question 3 of 20" or "Santa & Friends · 300"
+  label: string;
   mc?: { options: string[]; remainingMs: number; time: number; answered: string[]; correct?: number; gained?: Record<string, number> };
   buzz?: { open: boolean; order: string[]; locked: string[] };
+  bingo?: {
+    items: BingoItem[];
+    drawn: number[]; // indices into items
+    winners: string[]; // pids who called bingo
+    round: number;
+  };
+  mostlikely?: {
+    prompt: string;
+    voted: string[];
+    tally?: Record<string, number>;
+    winners?: string[];
+  };
+  impostor?: {
+    category: string;
+    grinchId: string;
+    secretWord: string;
+    voted: string[];
+    tally?: Record<string, number>;
+    caught?: boolean;
+  };
+  wheel?: {
+    category: string;
+    phrase: string;
+    guessed: string[];
+    spinValue: number | "COAL" | "FREEZE" | null;
+    solved: boolean;
+  };
+  price?: {
+    itemName: string;
+    emoji: string;
+    hint?: string;
+    guessed: string[];
+    actualPrice?: number;
+    winnerId?: string | null;
+    guesses?: Record<string, number>;
+  };
 }
 
 export type ToHost =
   | { type: "hello" }
   | { type: "join"; pid: string; name: string; team: number | null; avatar?: string }
   | { type: "answer"; pid: string; qKey: string; choice: number }
-  | { type: "buzz"; pid: string; qKey: string };
+  | { type: "buzz"; pid: string; qKey: string }
+  | { type: "bingo"; pid: string; qKey: string }
+  | { type: "vote"; pid: string; qKey: string; target: string }
+  | { type: "guess"; pid: string; qKey: string; value: number };
 
 export type ToPlayer = { type: "state"; state: PublicState } | { type: "kick"; pid: string };
 

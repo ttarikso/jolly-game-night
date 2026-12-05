@@ -1,9 +1,10 @@
 // Generated from the Christmas content pack. Edit freely.
 import type { Format, GameData } from './types';
+import { NEW_TEMPLATES, NEW_BLANKS } from './new-games-data';
 
 export interface Template { slug: string; title: string; format: Format; teams: boolean; theme: string; data: GameData }
 
-export const TEMPLATES: Template[] = [
+const BASE_TEMPLATES: Template[] = [
  {
   "slug": "christmas-quiz-board",
   "title": "Christmas Jeopardy",
@@ -1615,7 +1616,10 @@ export const TEMPLATES: Template[] = [
  }
 ] as Template[];
 
+export const TEMPLATES: Template[] = [...NEW_TEMPLATES, ...BASE_TEMPLATES];
+
 export const BLANK: Record<Format, GameData> = {
+ ...NEW_BLANKS,
  "mc": {
   "questions": [
    {

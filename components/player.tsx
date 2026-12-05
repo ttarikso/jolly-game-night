@@ -7,6 +7,7 @@ import { sfx } from "@/lib/sound";
 import { AVATARS, AvatarBadge, getAvatar } from "@/lib/avatars";
 import type { PublicState, ToPlayer } from "@/lib/protocol";
 import { TEAM_COLORS } from "@/lib/protocol";
+import { BingoPhone, MostLikelyPhone, ImpostorPhone, PricePhone } from "@/components/new-player-views";
 
 type Meta = { title: string; format: string; teams: boolean; theme: string };
 
@@ -336,6 +337,39 @@ export function PlayerApp({ pin }: { pin: string }) {
         </div>
       );
     }
+  } else if (state.format === "bingo" && state.bingo) {
+    body = (
+      <BingoPhone
+        pin={pin}
+        me={me}
+        state={state}
+        onCallBingo={() => room.current?.send({ type: "bingo", pid: pid.current, qKey: state.qKey })}
+      />
+    );
+  } else if (state.format === "mostlikely" && state.mostlikely) {
+    body = (
+      <MostLikelyPhone
+        me={me}
+        state={state}
+        onVote={(target) => room.current?.send({ type: "vote", pid: pid.current, qKey: state.qKey, target })}
+      />
+    );
+  } else if (state.format === "impostor" && state.impostor) {
+    body = (
+      <ImpostorPhone
+        me={me}
+        state={state}
+        onVote={(target) => room.current?.send({ type: "vote", pid: pid.current, qKey: state.qKey, target })}
+      />
+    );
+  } else if (state.format === "price" && state.price) {
+    body = (
+      <PricePhone
+        me={me}
+        state={state}
+        onGuess={(value) => room.current?.send({ type: "guess", pid: pid.current, qKey: state.qKey, value })}
+      />
+    );
   } else if (state.buzz) {
     const b = state.buzz;
     const pos = b.order.indexOf(me.id);

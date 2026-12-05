@@ -1,4 +1,16 @@
-import type { Format, GameData, McData, BoardData, TopData, BuzzerData } from "./types";
+import type {
+  Format,
+  GameData,
+  McData,
+  BoardData,
+  TopData,
+  BuzzerData,
+  BingoData,
+  MostLikelyData,
+  ImpostorData,
+  WheelData,
+  PriceData,
+} from "./types";
 
 const str = (v: unknown, max = 500) => String(v ?? "").slice(0, max);
 const num = (v: unknown, d: number, lo: number, hi: number) => {
@@ -41,6 +53,57 @@ export function cleanData(format: Format, raw: unknown): GameData {
     };
     return d;
   }
+  if (format === "bingo") {
+    const d: BingoData = {
+      items: arr(r.items, 80).map((x) => {
+        const it = x as Record<string, unknown>;
+        return { label: str(it.label, 40), emoji: str(it.emoji, 12) || "🎄" };
+      }),
+    };
+    return d;
+  }
+  if (format === "mostlikely") {
+    const d: MostLikelyData = {
+      prompts: arr(r.prompts, 200).map((x) => {
+        const p = x as Record<string, unknown>;
+        return { text: str(p.text, 240), time: num(p.time, 30, 10, 120) };
+      }),
+    };
+    return d;
+  }
+  if (format === "impostor") {
+    const d: ImpostorData = {
+      words: arr(r.words, 200).map((x) => {
+        const w = x as Record<string, unknown>;
+        return { word: str(w.word, 80), category: str(w.category, 60) || "Christmas" };
+      }),
+    };
+    return d;
+  }
+  if (format === "wheel") {
+    const d: WheelData = {
+      puzzles: arr(r.puzzles, 200).map((x) => {
+        const p = x as Record<string, unknown>;
+        return { phrase: str(p.phrase, 80).toUpperCase(), category: str(p.category, 60) || "Holiday Phrase" };
+      }),
+    };
+    return d;
+  }
+  if (format === "price") {
+    const d: PriceData = {
+      items: arr(r.items, 200).map((x) => {
+        const it = x as Record<string, unknown>;
+        const priceVal = Number(it.price);
+        return {
+          name: str(it.name, 120),
+          emoji: str(it.emoji, 12) || "🎁",
+          price: Number.isFinite(priceVal) ? Math.max(1, Math.min(100000, Math.round(priceVal * 100) / 100)) : 25,
+          hint: str(it.hint, 160),
+        };
+      }),
+    };
+    return d;
+  }
   const d: BuzzerData = {
     questions: arr(r.questions, 500).map((x) => {
       const q = x as Record<string, unknown>;
@@ -50,4 +113,14 @@ export function cleanData(format: Format, raw: unknown): GameData {
   return d;
 }
 
-export const FORMATS: Format[] = ["mc", "board", "top", "buzzer"];
+export const FORMATS: Format[] = [
+  "mc",
+  "board",
+  "top",
+  "buzzer",
+  "bingo",
+  "mostlikely",
+  "impostor",
+  "wheel",
+  "price",
+];

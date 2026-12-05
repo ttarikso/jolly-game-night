@@ -1,7 +1,7 @@
 "use client";
 import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { Header, Stage } from "@/components/ui";
 import { api, getKey, clearKey } from "@/lib/realtime";
 import { TEMPLATES } from "@/lib/templates";
@@ -11,183 +11,196 @@ import { toast } from "@/components/base/toast/toast";
 
 type Row = { id: string; title: string; format: Format; updated_at: string; count: number; theme: string };
 
-interface GameBlueprint {
+interface GameTab {
   id: string;
-  title: string;
+  format: Format;
   emoji: string;
-  badge: string;
+  name: string;
+  isNew?: boolean;
+  defaultTitle: string;
   desc: string;
   howItPlays: string;
-  format: Format;
-  topic: string;
   defaultCount: number;
+  countLabel: string;
+  counts?: number[];
   teams: boolean;
-  cardTone: "red" | "green";
+  topic: string;
+  variants?: { id: string; label: string; topic: string; title: string }[];
 }
 
-const GAME_BLUEPRINTS: GameBlueprint[] = [
+const GAME_TABS: GameTab[] = [
   {
-    id: "speed-trivia",
-    title: "Christmas Trivia",
-    emoji: "🎯",
-    badge: "4 Choices",
-    desc: "Movies, songs & holiday traditions.",
-    howItPlays: "Tap A, B, C or D on phones — fast answers score more.",
-    format: "mc",
+    id: "bingo",
+    format: "bingo",
+    emoji: "🎱",
+    name: "Live Bingo",
+    isNew: true,
+    defaultTitle: "Christmas Bingo",
+    desc: "Every phone gets a unique 5×5 holiday Bingo card.",
+    howItPlays: "Draw tiles on TV — players tap their cards and call BINGO!",
+    defaultCount: 32,
+    countLabel: "Tiles",
+    counts: [24, 28, 32, 36],
+    teams: false,
     topic: "mix",
-    defaultCount: 10,
-    teams: false,
-    cardTone: "red",
   },
   {
-    id: "fact-or-fiction",
-    title: "True or False",
-    emoji: "🤔",
-    badge: "50 / 50",
-    desc: "Spot real Christmas facts vs. myths.",
-    howItPlays: "Two big buttons on every phone: TRUE or FALSE.",
-    format: "mc",
-    topic: "truefalse",
-    defaultCount: 8,
-    teams: false,
-    cardTone: "green",
-  },
-  {
-    id: "would-you-rather",
-    title: "Would You Rather",
-    emoji: "⚖️",
-    badge: "Icebreaker",
-    desc: "Funny holiday dilemmas for the group.",
-    howItPlays: "Everyone votes on their phone to see what the room picks.",
-    format: "mc",
-    topic: "would_you_rather",
-    defaultCount: 6,
-    teams: false,
-    cardTone: "red",
-  },
-  {
-    id: "party-confessions",
-    title: "Holiday Poll",
-    emoji: "🎭",
-    badge: "Party Stats",
-    desc: "Guess real Christmas survey habits.",
-    howItPlays: "Players guess the most surprising holiday survey stats.",
-    format: "mc",
-    topic: "most_likely",
-    defaultCount: 6,
-    teams: false,
-    cardTone: "green",
-  },
-  {
-    id: "emoji-movies",
-    title: "Emoji Movies",
-    emoji: "🍿",
-    badge: "Buzzer",
-    desc: "Guess the Christmas movie from emojis.",
-    howItPlays: "First player to hit their phone buzzer shouts the movie.",
-    format: "buzzer",
-    topic: "emoji_movies",
-    defaultCount: 8,
-    teams: false,
-    cardTone: "red",
-  },
-  {
-    id: "emoji-songs",
-    title: "Emoji Songs",
-    emoji: "🎶",
-    badge: "Buzzer",
-    desc: "Name the holiday song from emojis.",
-    howItPlays: "First player to buzz names or sings the song.",
-    format: "buzzer",
-    topic: "emoji_songs",
-    defaultCount: 8,
-    teams: false,
-    cardTone: "green",
-  },
-  {
-    id: "finish-lyric",
-    title: "Finish the Lyric",
-    emoji: "🎤",
-    badge: "Sing-Along",
-    desc: "Buzz in and finish the Christmas song.",
-    howItPlays: "First player to buzz sings the next line.",
-    format: "buzzer",
-    topic: "lyrics",
-    defaultCount: 6,
-    teams: true,
-    cardTone: "red",
-  },
-  {
-    id: "family-feud",
-    title: "Family Feud",
-    emoji: "👨‍👩‍👧‍👦",
-    badge: "Top Answers",
-    desc: "Guess the top survey answers on the board.",
-    howItPlays: "Teams buzz in while survey tiles flip on the TV.",
-    format: "top",
-    topic: "feud_family",
-    defaultCount: 6,
-    teams: true,
-    cardTone: "green",
-  },
-  {
-    id: "jeopardy-board",
-    title: "Christmas Jeopardy",
-    emoji: "🎛️",
-    badge: "5×5 Board",
-    desc: "5 categories, 100–500 pts & Final Wager.",
-    howItPlays: "Pick a category and point tile, then buzz in on phones.",
+    id: "board",
     format: "board",
-    topic: "mix",
+    emoji: "🎛️",
+    name: "Jeopardy",
+    defaultTitle: "Christmas Jeopardy",
+    desc: "5×5 category board from 100 to 500 pts + Final Wager.",
+    howItPlays: "Pick a category & point tile, then buzz in on phones.",
     defaultCount: 5,
+    countLabel: "Categories",
     teams: true,
-    cardTone: "red",
+    topic: "mix",
   },
   {
-    id: "riddles-mystery",
-    title: "Holiday Riddles",
-    emoji: "🎁",
-    badge: "Who Am I?",
-    desc: "North Pole riddles & character clues.",
-    howItPlays: "Read the clue on TV — fastest player buzzes in.",
-    format: "buzzer",
-    topic: "riddles",
-    defaultCount: 8,
-    teams: false,
-    cardTone: "green",
+    id: "top",
+    format: "top",
+    emoji: "👨‍👩‍👧‍👦",
+    name: "Family Feud",
+    defaultTitle: "Christmas Family Feud",
+    desc: "Guess the most popular holiday survey answers before 3 strikes.",
+    howItPlays: "Two teams face off with buzzers while tiles flip on TV.",
+    defaultCount: 6,
+    countLabel: "Rounds",
+    counts: [4, 6, 8],
+    teams: true,
+    topic: "feud_family",
   },
-];
-
-const AUDIENCES = [
-  { id: "family", label: "👨‍👩‍👧‍👦 Family", topicOverride: "" },
-  { id: "friends", label: "🥳 Friends", topicOverride: "funny" },
-  { id: "office", label: "🥂 Office", topicOverride: "party" },
-  { id: "kids", label: "🦌 Kids", topicOverride: "kids" },
-  { id: "movies", label: "🎬 Movies & Music", topicOverride: "movies" },
+  {
+    id: "mostlikely",
+    format: "mostlikely",
+    emoji: "🕵️",
+    name: "Most Likely To",
+    isNew: true,
+    defaultTitle: "Most Likely To",
+    desc: "Vote for real players in the room on funny Christmas prompts.",
+    howItPlays: "Everyone taps a player's avatar on their phone to vote.",
+    defaultCount: 12,
+    countLabel: "Prompts",
+    counts: [8, 12, 16, 20],
+    teams: false,
+    topic: "mix",
+  },
+  {
+    id: "impostor",
+    format: "impostor",
+    emoji: "🎭",
+    name: "Secret Grinch",
+    isNew: true,
+    defaultTitle: "Secret Grinch",
+    desc: "Everyone gets the same secret holiday word except 1 hidden Grinch!",
+    howItPlays: "Peek your secret role on your phone, give 1 clue, then vote!",
+    defaultCount: 10,
+    countLabel: "Rounds",
+    counts: [6, 10, 15],
+    teams: false,
+    topic: "mix",
+  },
+  {
+    id: "wheel",
+    format: "wheel",
+    emoji: "🎡",
+    name: "Holiday Wheel",
+    isNew: true,
+    defaultTitle: "Holiday Wheel",
+    desc: "Spin the wheel, reveal letters, and solve Christmas phrases.",
+    howItPlays: "Spin on TV, click letters, and buzz in on phones to solve!",
+    defaultCount: 8,
+    countLabel: "Puzzles",
+    counts: [6, 8, 12],
+    teams: true,
+    topic: "mix",
+  },
+  {
+    id: "price",
+    format: "price",
+    emoji: "💰",
+    name: "Price is Right",
+    isNew: true,
+    defaultTitle: "Price is Right",
+    desc: "Guess the price of festive gifts — closest without going over wins!",
+    howItPlays: "Players enter their dollar guess ($) on their phone.",
+    defaultCount: 10,
+    countLabel: "Items",
+    counts: [8, 10, 15],
+    teams: false,
+    topic: "mix",
+  },
+  {
+    id: "mc",
+    format: "mc",
+    emoji: "🎯",
+    name: "Trivia Quiz",
+    defaultTitle: "Christmas Trivia",
+    desc: "Timed quiz with speed bonuses — Classic, True/False & Would You Rather.",
+    howItPlays: "Tap A, B, C or D on phones — faster answers score more!",
+    defaultCount: 10,
+    countLabel: "Questions",
+    counts: [6, 8, 10, 12, 15],
+    teams: false,
+    topic: "mix",
+    variants: [
+      { id: "mix", label: "🎄 Classic Trivia", topic: "mix", title: "Christmas Trivia" },
+      { id: "truefalse", label: "🤔 True or False", topic: "truefalse", title: "True or False" },
+      { id: "wyr", label: "⚖️ Would You Rather", topic: "would_you_rather", title: "Would You Rather" },
+      { id: "poll", label: "🎭 Holiday Poll", topic: "most_likely", title: "Holiday Poll" },
+      { id: "kids", label: "🦌 Kids Quiz", topic: "kids", title: "Kids Christmas Quiz" },
+      { id: "office", label: "🥂 Office Party", topic: "party", title: "Office Christmas Quiz" },
+    ],
+  },
+  {
+    id: "buzzer",
+    format: "buzzer",
+    emoji: "🔔",
+    name: "Speed Buzzer",
+    defaultTitle: "Emoji Movies",
+    desc: "Fastest-finger phone buzzers for Emoji Movies, Songs, Lyrics & Riddles.",
+    howItPlays: "Phones become red buzzers — first to buzz answers out loud!",
+    defaultCount: 8,
+    countLabel: "Clues",
+    counts: [6, 8, 10, 12],
+    teams: false,
+    topic: "emoji_movies",
+    variants: [
+      { id: "emoji_movies", label: "🍿 Emoji Movies", topic: "emoji_movies", title: "Emoji Movies" },
+      { id: "emoji_songs", label: "🎶 Emoji Songs", topic: "emoji_songs", title: "Emoji Songs" },
+      { id: "lyrics", label: "🎤 Finish the Lyric", topic: "lyrics", title: "Finish the Lyric" },
+      { id: "riddles", label: "🎁 Holiday Riddles", topic: "riddles", title: "Holiday Riddles" },
+    ],
+  },
 ];
 
 function Dashboard() {
   const r = useRouter();
-  const sp = useSearchParams();
   const [games, setGames] = useState<Row[] | null>(null);
   const [email, setEmail] = useState("");
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState("");
   const [showKey, setShowKey] = useState(false);
 
-  // Interactive Game Builder state
-  const [audience, setAudience] = useState<string>("family");
-  const [selectedBlueprint, setSelectedBlueprint] = useState<string>("speed-trivia");
-  const [customTitle, setCustomTitle] = useState<string>("Christmas Party Showdown");
-  const [genCount, setGenCount] = useState<number>(10);
+  const [activeTabId, setActiveTabId] = useState<string>("bingo");
+  const [variantId, setVariantId] = useState<string>("");
+  const [customTitle, setCustomTitle] = useState<string>("Christmas Bingo");
+  const [genCount, setGenCount] = useState<number>(32);
   const [genTheme, setGenTheme] = useState<string>("pine");
 
-  const activeBp = GAME_BLUEPRINTS.find((b) => b.id === selectedBlueprint) || GAME_BLUEPRINTS[0];
+  const activeTab = GAME_TABS.find((t) => t.id === activeTabId) || GAME_TABS[0];
 
   useEffect(() => {
-    setGenCount(activeBp.defaultCount);
-    setCustomTitle(activeBp.title);
-  }, [activeBp]);
+    setGenCount(activeTab.defaultCount);
+    if (activeTab.variants?.length) {
+      setVariantId(activeTab.variants[0].id);
+      setCustomTitle(activeTab.variants[0].title);
+    } else {
+      setVariantId("");
+      setCustomTitle(activeTab.defaultTitle);
+    }
+  }, [activeTab]);
 
   useEffect(() => {
     if (!getKey()) {
@@ -196,9 +209,7 @@ function Dashboard() {
     }
     api<{ email: string }>("/api/me")
       .then((m) => setEmail(m.email))
-      .catch(() => {
-        r.replace("/redeem");
-      });
+      .catch(() => r.replace("/redeem"));
     load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -218,7 +229,7 @@ function Dashboard() {
         method: "POST",
         body: JSON.stringify(body),
       });
-      toast.success("Christmas game ready! 🎄");
+      toast.success("Game ready! 🎄");
       r.push(goDirectToHost ? `/host/${game.id}` : `/edit/${game.id}`);
     } catch (e) {
       setErr((e as Error).message);
@@ -233,20 +244,16 @@ function Dashboard() {
   }
 
   function handleBuildGame(playImmediately: boolean) {
-    const aud = AUDIENCES.find((a) => a.id === audience);
-    // If the user picked Speed Trivia ("mix"), tailor the topic to their chosen audience if applicable
-    const topic =
-      activeBp.id === "speed-trivia" && aud?.topicOverride ? aud.topicOverride : activeBp.topic;
-
+    const v = activeTab.variants?.find((x) => x.id === variantId);
     create(
       {
         generate: true,
-        format: activeBp.format,
-        topic,
+        format: activeTab.format,
+        topic: v?.topic || activeTab.topic,
         count: genCount,
         theme: genTheme,
-        teams: activeBp.teams,
-        title: customTitle.trim() || activeBp.title,
+        teams: activeTab.teams,
+        title: customTitle.trim() || activeTab.defaultTitle,
       },
       playImmediately ? "build-play" : "build-edit",
       playImmediately
@@ -257,224 +264,195 @@ function Dashboard() {
     <Stage theme="pine">
       <Header
         right={
-          <button
-            className="btn btn-ghost text-sm"
-            onClick={() => {
-              clearKey();
-              r.push("/");
-            }}
-          >
-            Sign out
-          </button>
+          <>
+            <button
+              className="px-3 py-1.5 rounded-full text-xs font-semibold text-cream-100/80 hover:text-white hover:bg-white/10 transition"
+              onClick={() => setShowKey(!showKey)}
+            >
+              {showKey ? `Key: ${getKey()}` : "🔑 Access Key"}
+            </button>
+            <button
+              className="btn btn-ghost text-xs !px-3.5 !py-1.5"
+              onClick={() => {
+                clearKey();
+                r.push("/");
+              }}
+            >
+              Sign out
+            </button>
+          </>
         }
       />
-      <main className="max-w-6xl mx-auto px-5 pb-24">
-        {/* Welcome Banner */}
-        <div className="rounded-3xl bg-gradient-to-r from-cran-700 via-cran-600 to-pine-800 border-2 border-gold-400/80 p-6 mb-8 shadow-xl flex flex-wrap items-center justify-between gap-4">
+
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 pt-6 pb-24">
+        {/* Clean Compact Studio Header */}
+        <div className="flex flex-wrap items-end justify-between gap-4 mb-5">
           <div>
-            <span className="inline-block text-xs font-bold uppercase tracking-widest bg-gold-400 text-ink px-3 py-1 rounded-full">
-              🎅 Game Studio
+            <span className="text-xs font-extrabold uppercase tracking-[0.2em] text-gold-300">
+              🎅 Host Studio · {email}
             </span>
-            <h1 className="font-display text-3xl md:text-5xl text-cream-50 mt-2">
-              Create Your Christmas Game
+            <h1 className="font-display text-3xl md:text-4xl text-cream-50 mt-1">
+              Pick a Game to Launch
             </h1>
-            <p className="text-cream-100/90 text-sm md:text-base mt-1">
-              Signed in as <b>{email}</b> · Pick a game below to customize or launch live on TV.
-            </p>
           </div>
-          <button
-            className="btn btn-ghost text-xs !py-2 !px-3.5"
-            onClick={() => setShowKey(!showKey)}
-          >
-            {showKey ? `Key: ${getKey()}` : "🔑 Access Key"}
-          </button>
+          <span className="text-xs text-cream-200/75 bg-white/8 border border-white/15 rounded-full px-3.5 py-1.5">
+            9 Live Games · 17 Ready Packs · 20 Avatars
+          </span>
         </div>
 
         {err && <p className="mb-4 text-gold-400 font-bold">{err}</p>}
 
-        {/* STEP-BY-STEP INTERACTIVE CHRISTMAS GAME BUILDER */}
-        <section className="rounded-3xl bg-pine-900/90 border-2 border-gold-400 p-6 md:p-8 shadow-2xl">
-          {/* STEP 1: AUDIENCE */}
-          <div>
-            <div className="flex items-center gap-2.5">
-              <span className="w-7 h-7 rounded-full bg-cran-600 text-white font-block text-sm grid place-items-center">
-                1
-              </span>
-              <h2 className="font-serif text-xl md:text-2xl text-gold-300">
-                Who&apos;s Playing?
-              </h2>
-            </div>
-            <div className="flex flex-wrap gap-2.5 mt-3">
-              {AUDIENCES.map((a) => {
-                const active = audience === a.id;
-                return (
-                  <button
-                    key={a.id}
-                    type="button"
-                    onClick={() => setAudience(a.id)}
-                    className={`rounded-2xl px-4 py-2.5 text-sm font-bold transition border-2 ${
-                      active
-                        ? "bg-cran-600 text-white border-gold-400 shadow-md scale-[1.02]"
-                        : "bg-pine-800/80 text-cream-100 border-white/15 hover:border-gold-400/60"
-                    }`}
-                  >
-                    {a.label}
-                  </button>
-                );
-              })}
+        {/* TOP HORIZONTAL 9-GAME TAB BAR */}
+        <div className="rounded-2xl bg-black/30 border border-white/15 p-1.5 backdrop-blur-md">
+          <div className="flex items-center gap-1.5 overflow-x-auto [scrollbar-width:none]">
+            {GAME_TABS.map((t) => {
+              const active = t.id === activeTabId;
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => setActiveTabId(t.id)}
+                  className={`shrink-0 inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2.5 text-sm font-bold transition whitespace-nowrap ${
+                    active
+                      ? "bg-gradient-to-b from-cran-500 to-cran-600 text-white shadow-md ring-1 ring-gold-400/80"
+                      : "text-cream-100/80 hover:text-white hover:bg-white/10"
+                  }`}
+                >
+                  <span>{t.emoji}</span>
+                  <span>{t.name}</span>
+                  {t.isNew && (
+                    <span className="text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded-full bg-gold-400 text-ink leading-none">
+                      New
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* SELECTED GAME BUILDER CARD */}
+        <section className="mt-4 rounded-3xl bg-gradient-to-br from-pine-900/95 via-pine-900/85 to-black/40 border border-gold-400/50 p-6 md:p-7 shadow-2xl">
+          <div className="flex flex-wrap items-start justify-between gap-4 pb-5 border-b border-white/12">
+            <div>
+              <div className="inline-flex items-center gap-2 text-2xl md:text-3xl font-display text-cream-50">
+                <span>{activeTab.emoji}</span>
+                <span>{activeTab.name}</span>
+              </div>
+              <p className="text-sm text-cream-100/80 mt-1">{activeTab.desc}</p>
+              <p className="text-xs text-gold-300 font-semibold mt-1">📱 {activeTab.howItPlays}</p>
             </div>
           </div>
 
-          {/* STEP 2: 10 DISTINCT GAME TYPES */}
-          <div className="mt-8">
-            <div className="flex items-center gap-2.5">
-              <span className="w-7 h-7 rounded-full bg-cran-600 text-white font-block text-sm grid place-items-center">
-                2
+          {activeTab.variants && (
+            <div className="mt-4">
+              <span className="text-xs font-bold uppercase tracking-wider text-gold-300 block mb-2">
+                Choose Style
               </span>
-              <h2 className="font-serif text-xl md:text-2xl text-gold-300">
-                Pick a Game Mode
-              </h2>
-            </div>
-            <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-3 mt-3.5">
-              {GAME_BLUEPRINTS.map((bp) => {
-                const active = selectedBlueprint === bp.id;
-                const toneBg =
-                  bp.cardTone === "red"
-                    ? active
-                      ? "bg-cran-600 border-gold-400 ring-4 ring-gold-400/40"
-                      : "bg-cran-700/55 border-white/15 hover:border-gold-400/70"
-                    : active
-                    ? "bg-pine-600 border-gold-400 ring-4 ring-gold-400/40"
-                    : "bg-pine-800/75 border-white/15 hover:border-gold-400/70";
-                return (
-                  <button
-                    key={bp.id}
-                    type="button"
-                    onClick={() => setSelectedBlueprint(bp.id)}
-                    className={`rounded-2xl p-4 text-left transition border-2 flex flex-col justify-between ${toneBg}`}
-                  >
-                    <div>
-                      <div className="flex items-center justify-between gap-1">
-                        <span className="text-3xl">{bp.emoji}</span>
-                        <span className="text-[11px] font-bold uppercase tracking-wider bg-black/30 text-gold-300 px-2 py-0.5 rounded-full">
-                          {bp.badge}
-                        </span>
-                      </div>
-                      <h3 className="font-serif text-lg text-cream-50 mt-2 leading-snug">
-                        {bp.title}
-                      </h3>
-                      <p className="text-xs text-cream-100/80 mt-1 leading-relaxed">
-                        {bp.desc}
-                      </p>
-                    </div>
-                    <div className="mt-3 pt-2 border-t border-white/15 flex items-center justify-between text-xs font-bold text-gold-300">
-                      <span>{FORMAT_INFO[bp.format].name}</span>
-                      <span>{active ? "✓ Selected" : "Select →"}</span>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* STEP 3: CONFIGURE & LAUNCH */}
-          <div className="mt-8 pt-6 border-t-2 border-white/15 bg-black/20 rounded-2xl p-5">
-            <div className="flex items-center gap-2.5 mb-4">
-              <span className="w-7 h-7 rounded-full bg-cran-600 text-white font-block text-sm grid place-items-center">
-                3
-              </span>
-              <div>
-                <h2 className="font-serif text-xl text-gold-300">
-                  Ready to build: <span className="text-white">{activeBp.emoji} {activeBp.title}</span>
-                </h2>
-                <p className="text-xs text-cream-200/80">📱 {activeBp.howItPlays}</p>
+              <div className="flex flex-wrap gap-2">
+                {activeTab.variants.map((v) => {
+                  const active = variantId === v.id;
+                  return (
+                    <button
+                      key={v.id}
+                      type="button"
+                      onClick={() => {
+                        setVariantId(v.id);
+                        setCustomTitle(v.title);
+                      }}
+                      className={`rounded-xl px-3.5 py-2 text-xs sm:text-sm font-bold border transition ${
+                        active
+                          ? "bg-gold-400 text-ink border-gold-300 shadow"
+                          : "bg-white/8 text-cream-100 border-white/15 hover:border-gold-400/50"
+                      }`}
+                    >
+                      {v.label}
+                    </button>
+                  );
+                })}
               </div>
             </div>
+          )}
 
-            <div className="grid md:grid-cols-[1fr_auto_auto] gap-4 items-end">
+          <div className="grid md:grid-cols-[1fr_auto_auto] gap-4 items-end mt-5">
+            <label className="block">
+              <span className="text-xs font-bold uppercase tracking-wider text-gold-300">
+                Game Title
+              </span>
+              <input
+                className="input mt-1 font-serif text-lg"
+                value={customTitle}
+                onChange={(e) => setCustomTitle(e.target.value)}
+                placeholder="e.g. Smith Family Christmas Night"
+              />
+            </label>
+
+            {activeTab.counts && (
               <label className="block">
                 <span className="text-xs font-bold uppercase tracking-wider text-gold-300">
-                  Your Game Title (shown on TV &amp; phones)
-                </span>
-                <input
-                  className="input mt-1 font-serif text-lg"
-                  value={customTitle}
-                  onChange={(e) => setCustomTitle(e.target.value)}
-                  placeholder="e.g. Smith Family Christmas Quiz"
-                />
-              </label>
-
-              {activeBp.format !== "board" && (
-                <label className="block">
-                  <span className="text-xs font-bold uppercase tracking-wider text-gold-300">
-                    {activeBp.format === "top" ? "Rounds" : "Questions"}
-                  </span>
-                  <select
-                    className="input mt-1 font-bold"
-                    value={genCount}
-                    onChange={(e) => setGenCount(Number(e.target.value))}
-                  >
-                    {(activeBp.format === "top" ? [4, 6, 8] : [6, 8, 10, 12, 15]).map((n) => (
-                      <option key={n} value={n}>
-                        {n} {activeBp.format === "top" ? "rounds" : "questions"}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              )}
-
-              <label className="block">
-                <span className="text-xs font-bold uppercase tracking-wider text-gold-300">
-                  Christmas Backdrop
+                  {activeTab.countLabel}
                 </span>
                 <select
                   className="input mt-1 font-bold"
-                  value={genTheme}
-                  onChange={(e) => setGenTheme(e.target.value)}
+                  value={genCount}
+                  onChange={(e) => setGenCount(Number(e.target.value))}
                 >
-                  <option value="pine">🌲 Pine Forest Green</option>
-                  <option value="cranberry">🎅 Santa Suit Red</option>
-                  <option value="midnight">🎄 Holly Green &amp; Berry</option>
-                  <option value="burgundy">🍷 Velvet Christmas Red</option>
-                  <option value="teal">🌿 Evergreen &amp; Gold</option>
+                  {activeTab.counts.map((n) => (
+                    <option key={n} value={n}>
+                      {n} {activeTab.countLabel.toLowerCase()}
+                    </option>
+                  ))}
                 </select>
               </label>
-            </div>
+            )}
 
-            <div className="flex flex-wrap gap-3 mt-5 justify-end">
-              <button
-                type="button"
-                disabled={!!busy}
-                onClick={() => handleBuildGame(false)}
-                className="btn btn-gold text-base px-6 py-3.5 shadow-lg"
+            <label className="block">
+              <span className="text-xs font-bold uppercase tracking-wider text-gold-300">
+                Backdrop Theme
+              </span>
+              <select
+                className="input mt-1 font-bold"
+                value={genTheme}
+                onChange={(e) => setGenTheme(e.target.value)}
               >
-                {busy === "build-edit"
-                  ? "Building…"
-                  : "✏️ Edit Questions"}
-              </button>
-              <button
-                type="button"
-                disabled={!!busy}
-                onClick={() => handleBuildGame(true)}
-                className="btn btn-cran text-base px-7 py-3.5 shadow-xl border border-gold-400/60"
-              >
-                {busy === "build-play"
-                  ? "Opening…"
-                  : "▶ Play Now"}
-              </button>
-            </div>
+                <option value="pine">🌲 Pine Green</option>
+                <option value="cranberry">🎅 Santa Red</option>
+                <option value="midnight">✨ Midnight Navy</option>
+                <option value="burgundy">🍷 Velvet Burgundy</option>
+                <option value="teal">🌿 Evergreen Teal</option>
+              </select>
+            </label>
+          </div>
+
+          <div className="flex flex-wrap gap-3 mt-6 justify-end">
+            <button
+              type="button"
+              disabled={!!busy}
+              onClick={() => handleBuildGame(false)}
+              className="btn btn-ghost text-sm px-6 py-3"
+            >
+              {busy === "build-edit" ? "Building…" : "✏️ Edit Questions"}
+            </button>
+            <button
+              type="button"
+              disabled={!!busy}
+              onClick={() => handleBuildGame(true)}
+              className="btn btn-gold text-base px-8 py-3 shadow-lg"
+            >
+              {busy === "build-play" ? "Opening…" : "▶ Play Live on TV"}
+            </button>
           </div>
         </section>
 
-        {/* SAVED GAMES ("MY GAMES") */}
+        {/* MY SAVED GAMES */}
         <section className="mt-12">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="font-display text-3xl md:text-4xl text-gold-300">
+              <h2 className="font-display text-2xl md:text-3xl text-gold-300">
                 🎄 My Games ({games?.length ?? 0})
               </h2>
-              <p className="text-sm text-cream-200/80">
-                Click <b>Play live</b> to open the TV lobby or <b>Edit</b> to customize questions.
+              <p className="text-xs sm:text-sm text-cream-200/75">
+                Launch any saved game to your TV or edit its questions.
               </p>
             </div>
           </div>
@@ -482,35 +460,35 @@ function Dashboard() {
           <div className="mt-4 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {games === null && <p className="text-cream-200/70">Loading your games…</p>}
             {games?.length === 0 && (
-              <div className="col-span-full rounded-2xl bg-white/8 border border-white/15 p-6 text-center text-cream-100">
-                No saved games yet — pick a game above or choose a ready pack below.
+              <div className="col-span-full rounded-2xl bg-white/[0.06] border border-white/12 p-6 text-center text-cream-100/80 text-sm">
+                No saved games yet — pick any game tab above or click a ready pack below.
               </div>
             )}
             {games?.map((g, idx) => (
               <div
                 key={g.id}
-                className={`rounded-2xl p-5 flex flex-col justify-between border-2 shadow-lg ${
+                className={`rounded-2xl p-5 flex flex-col justify-between border shadow-lg ${
                   idx % 2 === 0
-                    ? "bg-cran-700/80 border-gold-400/60 text-cream-50"
-                    : "bg-pine-800/90 border-gold-400/60 text-cream-50"
+                    ? "bg-white/[0.08] border-white/15 text-cream-50"
+                    : "bg-cran-700/40 border-gold-400/30 text-cream-50"
                 }`}
               >
                 <div>
-                  <span className="inline-block text-xs font-bold uppercase tracking-wider bg-black/30 text-gold-300 px-2.5 py-1 rounded-full">
-                    {FORMAT_INFO[g.format].name} · {g.count} {g.format === "top" ? "rounds" : "questions"}
+                  <span className="inline-block text-[11px] font-bold uppercase tracking-wider bg-black/30 text-gold-300 px-2.5 py-1 rounded-full">
+                    {FORMAT_INFO[g.format]?.name || g.format} · {g.count}
                   </span>
-                  <h3 className="font-serif text-2xl text-white mt-2">{g.title}</h3>
+                  <h3 className="font-serif text-xl text-white mt-2">{g.title}</h3>
                 </div>
                 <div className="mt-5 flex gap-2">
-                  <Link href={`/host/${g.id}`} className="btn btn-gold flex-1 text-sm">
+                  <Link href={`/host/${g.id}`} className="btn btn-gold flex-1 text-sm !py-2">
                     ▶ Play live
                   </Link>
-                  <Link href={`/edit/${g.id}`} className="btn btn-ghost text-sm">
+                  <Link href={`/edit/${g.id}`} className="btn btn-ghost text-sm !py-2">
                     ✏️ Edit
                   </Link>
                   <button
                     onClick={() => del(g.id)}
-                    className="btn btn-ghost !px-3 text-sm"
+                    className="btn btn-ghost !px-3 !py-2 text-sm"
                     aria-label="Delete"
                   >
                     🗑
@@ -521,69 +499,73 @@ function Dashboard() {
           </div>
         </section>
 
-        {/* 20 CARTOON AVATARS PREVIEW */}
-        <section className="mt-14 rounded-3xl bg-gradient-to-r from-pine-800/90 via-cran-700/80 to-pine-900/90 border-2 border-gold-400/60 p-6">
-          <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-            <div>
-              <span className="text-xs font-bold uppercase tracking-wider bg-gold-400 text-ink px-2.5 py-0.5 rounded-full">
-                🎭 Player Characters
-              </span>
-              <h3 className="font-display text-3xl text-cream-50 mt-1">
-                20 Holiday Avatars
-              </h3>
-              <p className="text-sm text-cream-200/85">
-                Guests pick a character when they scan the QR code on their phone.
-              </p>
-            </div>
-          </div>
-          <div className="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-10 gap-3">
-            {AVATARS.map((av) => (
-              <div
-                key={av.id}
-                className="flex flex-col items-center bg-black/25 border border-white/10 rounded-2xl p-2.5 text-center"
-              >
-                <AvatarBadge id={av.id} size="md" />
-                <span className="text-xs font-bold text-cream-50 mt-1.5 truncate w-full">
-                  {av.name}
-                </span>
-                <span className="text-[10px] text-gold-300 truncate w-full">
-                  {av.title}
-                </span>
-              </div>
-            ))}
+        {/* 17 READY PACKS */}
+        <section className="mt-14">
+          <h2 className="font-display text-2xl md:text-3xl text-gold-300">
+            🎁 17 Ready-to-Play Packs
+          </h2>
+          <p className="text-cream-200/75 text-xs sm:text-sm">
+            One click adds any pack straight to your studio.
+          </p>
+          <div className="mt-4 grid sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+            {TEMPLATES.map((t, i) => {
+              const isNew = ["bingo", "mostlikely", "impostor", "wheel", "price"].includes(t.format);
+              return (
+                <button
+                  key={t.slug}
+                  disabled={!!busy}
+                  onClick={() => create({ template: t.slug }, t.slug)}
+                  className={`text-left rounded-2xl p-5 border transition flex flex-col justify-between shadow-md ${
+                    isNew
+                      ? "bg-gradient-to-br from-cran-700/75 to-pine-900/90 border-gold-400/60 hover:border-gold-400"
+                      : i % 2 === 0
+                      ? "bg-white/[0.06] border-white/12 hover:border-gold-400/60"
+                      : "bg-pine-800/60 border-white/12 hover:border-gold-400/60"
+                  }`}
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="inline-block text-[11px] font-bold uppercase tracking-wider bg-black/30 text-gold-300 px-2.5 py-0.5 rounded-full">
+                        {FORMAT_INFO[t.format].name}
+                      </span>
+                      {isNew && (
+                        <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-gold-400 text-ink">
+                          New
+                        </span>
+                      )}
+                    </div>
+                    <h3 className="font-serif text-xl text-white mt-2">{t.title}</h3>
+                  </div>
+                  <p className="text-xs text-gold-300 font-bold mt-4">
+                    {busy === t.slug ? "Creating…" : "+ Add Pack →"}
+                  </p>
+                </button>
+              );
+            })}
           </div>
         </section>
 
-        {/* 12 READY-TO-PLAY CHRISTMAS PACKS */}
-        <section className="mt-14">
-          <h2 className="font-display text-3xl md:text-4xl text-gold-300">
-            🎁 12 Ready Packs
-          </h2>
-          <p className="text-cream-200/80 text-sm">
-            Click any pack to add it to your games and play immediately.
-          </p>
-          <div className="mt-5 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {TEMPLATES.map((t, i) => (
-              <button
-                key={t.slug}
-                disabled={!!busy}
-                onClick={() => create({ template: t.slug }, t.slug)}
-                className={`text-left rounded-2xl p-5 border-2 transition !min-h-36 flex flex-col justify-between shadow-lg ${
-                  i % 2 === 0
-                    ? "bg-gradient-to-br from-pine-800 to-pine-950 border-gold-400/50 hover:border-gold-400"
-                    : "bg-gradient-to-br from-cran-600 to-cran-700 border-gold-400/50 hover:border-gold-400"
-                }`}
+        {/* 20 HOLIDAY AVATARS */}
+        <section className="mt-14 rounded-3xl bg-white/[0.05] border border-white/12 p-6">
+          <div className="mb-4">
+            <h3 className="font-display text-2xl text-cream-50">
+              🎭 20 Included Holiday Avatars
+            </h3>
+            <p className="text-xs sm:text-sm text-cream-200/75">
+              Players pick a character when they scan the QR code on their phone.
+            </p>
+          </div>
+          <div className="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-10 gap-2.5">
+            {AVATARS.map((av) => (
+              <div
+                key={av.id}
+                className="flex flex-col items-center bg-black/25 border border-white/10 rounded-2xl p-2 text-center"
               >
-                <div>
-                  <span className="inline-block text-xs font-bold uppercase tracking-wider bg-black/30 text-gold-300 px-2.5 py-0.5 rounded-full">
-                    {FORMAT_INFO[t.format].name}
-                  </span>
-                  <h3 className="font-serif text-2xl text-white mt-2">{t.title}</h3>
-                </div>
-                <p className="text-sm text-gold-300 font-bold mt-4">
-                  {busy === t.slug ? "Creating…" : "+ Add Pack →"}
-                </p>
-              </button>
+                <AvatarBadge id={av.id} size="md" />
+                <span className="text-[11px] font-bold text-cream-50 mt-1 truncate w-full">
+                  {av.name}
+                </span>
+              </div>
             ))}
           </div>
         </section>

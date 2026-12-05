@@ -17,6 +17,11 @@ function countItems(format: Format, data: unknown): number {
   const d = data as Record<string, unknown[]>;
   if (format === "board") return (d.categories || []).reduce((n: number, c) => n + ((c as { questions: unknown[] }).questions?.length || 0), 0);
   if (format === "top") return (d.rounds || []).length;
+  if (format === "bingo") return (d.items || []).length;
+  if (format === "mostlikely") return (d.prompts || []).length;
+  if (format === "impostor") return (d.words || []).length;
+  if (format === "wheel") return (d.puzzles || []).length;
+  if (format === "price") return (d.items || []).length;
   return (d.questions || []).length;
 }
 
@@ -39,7 +44,7 @@ export async function POST(req: NextRequest) {
     const g = await createGame(lic.id, {
       title: String(body.title || "Christmas Party Game").slice(0, 120),
       format,
-      teams: body.teams != null ? !!body.teams : (format === "top" || format === "board"),
+      teams: body.teams != null ? !!body.teams : (format === "top" || format === "board" || format === "wheel"),
       theme: String(body.theme || "pine"),
       data: cleanData(format, data),
     });

@@ -6,9 +6,27 @@ import { Logo, Stage } from "@/components/ui";
 import { api, openRoom, Room, siteUrl } from "@/lib/realtime";
 import { sfx, setMuted } from "@/lib/sound";
 import { AvatarBadge } from "@/lib/avatars";
-import type { Game, McData, BoardData, TopData, BuzzerData } from "@/lib/types";
+import type {
+  Game,
+  McData,
+  BoardData,
+  TopData,
+  BuzzerData,
+  BingoData,
+  MostLikelyData,
+  ImpostorData,
+  WheelData,
+  PriceData,
+} from "@/lib/types";
 import { PublicState, PPlayer, PTeam, Phase, ToHost, TEAM_NAMES, mcPoints } from "@/lib/protocol";
 import { McStage, BoardStage, BuzzStage, TopStage, Scoreboard, Podium } from "@/components/host";
+import {
+  BingoStage,
+  MostLikelyStage,
+  ImpostorStage,
+  WheelStage,
+  PriceStage,
+} from "@/components/new-host-stages";
 
 export interface HostState {
   pin: string;
@@ -35,6 +53,19 @@ export interface HostState {
   strikes: number;
   strikeAnim: number;
   bank: number;
+  // bingo
+  bingoDrawn?: number[];
+  bingoWinners?: string[];
+  bingoRound?: number;
+  // mostlikely & impostor
+  votes?: Record<string, string>;
+  grinchId?: string;
+  // wheel
+  wheelGuessed?: string[];
+  wheelSpin?: number | "COAL" | "FREEZE" | null;
+  wheelSolved?: boolean;
+  // price
+  guesses?: Record<string, number>;
 }
 
 const fresh = (pin: string, game: Game): HostState => ({
@@ -43,6 +74,10 @@ const fresh = (pin: string, game: Game): HostState => ({
   players: {}, i: 0, qKey: "lobby", startedAt: 0, answers: {}, gained: {},
   buzzOpen: false, order: [], locked: [], showAnswer: false, used: [], cur: null,
   revealed: [], strikes: 0, strikeAnim: 0, bank: 0,
+  bingoDrawn: [], bingoWinners: [], bingoRound: 1,
+  votes: {}, grinchId: "",
+  wheelGuessed: [], wheelSpin: null, wheelSolved: false,
+  guesses: {},
 });
 
 export default function HostPage({ params }: { params: Promise<{ id: string }> }) {
@@ -103,6 +138,26 @@ export default function HostPage({ params }: { params: Promise<{ id: string }> }
       if (m.type === "buzz" && s.buzzOpen && !s.order.includes(m.pid) && !s.locked.includes(m.pid)) {
         if (s.order.length === 0) sfx.buzz();
         return { ...s, order: [...s.order, m.pid] };
+      }
+      if (m.type === "bingo" && g.format === "bingo" && s.phase === "q") {
+        const winners = s.bingoWinners || [];
+        if (winners.includes(m.pid)) return s;
+        sfx.fanfare();
+        const players = { ...s.players };
+        if (players[m.pid]) players[m.pid] = { ...players[m.pid], score: players[m.pid].score + 500 };
+        return { ...s, bingoWinners: [...winners, m.pid], players };
+      }
+      if (m.type === "vote" && ((g.format === "mostlikely" && s.phase === "q") || (g.format === "impostor" && s.phase === "vote"))) {
+        const votes = s.votes || {};
+        if (votes[m.pid]) return s;
+        return { ...s, votes: { ...votes, [m.pid]: String(m.target) } };
+      }
+      if (m.type === "guess" && g.format === "price" && s.phase === "q") {
+        const guesses = s.guesses || {};
+        if (guesses[m.pid] != null) return s;
+        const val = Number(m.value);
+        if (!Number.isFinite(val) || val <= 0) return s;
+        return { ...s, guesses: { ...guesses, [m.pid]: val } };
       }
       return s;
     });
@@ -248,11 +303,158 @@ export default function HostPage({ params }: { params: Promise<{ id: string }> }
   function topStrike() { sfx.wrong(); patch((s) => ({ strikes: Math.min(3, s.strikes + 1), strikeAnim: Date.now() })); }
   function topBank(team: number) { sfx.correct(); const b = stRef.current!.bank; award(null, b, team); patch({ bank: 0 }); }
 
+  // bingo
+  function bingoStart(round = 1) {
+    sfx.reveal();
+    patch({ phase: "q", qKey: qk(`bingo${round}`), bingoDrawn: [], bingoWinners: [], bingoRound: round, buzzOpen: false });
+  }
+  function bingoDraw() {
+    const d = game!.data as BingoData;
+    const s = stRef.current!;
+    const drawn = s.bingoDrawn || [];
+    const pool = d.items.map((_, idx) => idx).filter((idx) => !drawn.includes(idx));
+    if (!pool.length) return;
+    const pick = pool[Math.floor(Math.random() * pool.length)];
+    sfx.reveal();
+    patch({ bingoDrawn: [...drawn, pick] });
+  }
+
+  // most likely to
+  function mlStart(i: number) {
+    const d = game!.data as MostLikelyData;
+    if (i >= d.prompts.length) return patch({ phase: "end" });
+    sfx.reveal();
+    patch({ phase: "q", i, qKey: qk(`ml${i}`), votes: {} });
+  }
+  function mlReveal() {
+    const s = stRef.current!;
+    const votes = s.votes || {};
+    const tally: Record<string, number> = {};
+    for (const target of Object.values(votes)) tally[target] = (tally[target] || 0) + 1;
+    const topCount = Math.max(0, ...Object.values(tally));
+    const winners = Object.entries(tally).filter(([, c]) => c === topCount && c > 0).map(([pid]) => pid);
+    sfx.correct();
+    patch((cur) => {
+      const players = { ...cur.players };
+      for (const pid of winners) {
+        if (players[pid]) players[pid] = { ...players[pid], score: players[pid].score + 100 };
+      }
+      return { phase: "reveal", players };
+    });
+  }
+
+  // secret grinch (impostor)
+  function impStart(i: number) {
+    const d = game!.data as ImpostorData;
+    if (i >= d.words.length) return patch({ phase: "end" });
+    const s = stRef.current!;
+    const pids = Object.keys(s.players);
+    const grinchId = pids.length ? pids[Math.floor(Math.random() * pids.length)] : "";
+    sfx.reveal();
+    patch({ phase: "q", i, qKey: qk(`imp${i}`), votes: {}, grinchId });
+  }
+  function impOpenVote() {
+    sfx.tick();
+    patch({ phase: "vote", qKey: qk(`impv${stRef.current!.i}`), votes: {} });
+  }
+  function impReveal() {
+    const s = stRef.current!;
+    const votes = s.votes || {};
+    const tally: Record<string, number> = {};
+    for (const target of Object.values(votes)) tally[target] = (tally[target] || 0) + 1;
+    const ranked = Object.entries(tally).sort((a, b) => b[1] - a[1]);
+    const caught = Boolean(ranked[0] && ranked[0][0] === s.grinchId);
+    sfx.fanfare();
+    patch((cur) => {
+      const players = { ...cur.players };
+      if (caught) {
+        for (const [voter, target] of Object.entries(votes)) {
+          if (target === cur.grinchId && players[voter]) {
+            players[voter] = { ...players[voter], score: players[voter].score + 200 };
+          }
+        }
+      } else if (cur.grinchId && players[cur.grinchId]) {
+        players[cur.grinchId] = { ...players[cur.grinchId], score: players[cur.grinchId].score + 300 };
+      }
+      return { phase: "reveal", players };
+    });
+  }
+
+  // holiday wheel
+  function wheelStart(i: number) {
+    const d = game!.data as WheelData;
+    if (i >= d.puzzles.length) return patch({ phase: "end", buzzOpen: false });
+    sfx.reveal();
+    patch({ phase: "q", i, wheelGuessed: [], wheelSpin: null, wheelSolved: false, ...openBuzz(`w${i}`) });
+  }
+  function wheelSpinResult(val: number | "COAL" | "FREEZE") {
+    if (val === "COAL" || val === "FREEZE") sfx.wrong();
+    else sfx.tick();
+    patch({ wheelSpin: val });
+  }
+  function wheelGuessLetter(letter: string, activeTeam: number) {
+    const d = game!.data as WheelData;
+    const s = stRef.current!;
+    const phrase = (d.puzzles[s.i]?.phrase || "").toUpperCase();
+    const guessed = s.wheelGuessed || [];
+    if (guessed.includes(letter)) return;
+    const count = phrase.split("").filter((ch) => ch === letter).length;
+    if (count > 0) {
+      sfx.correct();
+      const spinPts = typeof s.wheelSpin === "number" ? s.wheelSpin : 100;
+      if (s.teamsMode) award(null, spinPts * count, activeTeam);
+    } else {
+      sfx.wrong();
+    }
+    const nextGuessed = [...guessed, letter];
+    const allOpen = phrase.split("").every((ch) => !/[A-Z]/.test(ch) || nextGuessed.includes(ch));
+    patch({ wheelGuessed: nextGuessed, wheelSolved: allOpen });
+  }
+  function wheelAwardSolve(pts: number) {
+    const s = stRef.current!;
+    const pid = s.order[0];
+    if (pid) award(pid, pts);
+    sfx.fanfare();
+    patch({ wheelSolved: true, buzzOpen: false });
+  }
+
+  // price is right
+  function priceStart(i: number) {
+    const d = game!.data as PriceData;
+    if (i >= d.items.length) return patch({ phase: "end" });
+    sfx.reveal();
+    patch({ phase: "q", i, qKey: qk(`pr${i}`), guesses: {} });
+  }
+  function priceReveal() {
+    const d = game!.data as PriceData;
+    const s = stRef.current!;
+    const actual = d.items[s.i]?.price ?? 0;
+    const entries = Object.entries(s.guesses || {}).map(([pid, val]) => ({
+      pid,
+      val,
+      over: val > actual,
+      diff: Math.abs(actual - val),
+    }));
+    entries.sort((a, b) => (a.over !== b.over ? (a.over ? 1 : -1) : a.diff - b.diff));
+    const winner = entries[0]?.pid;
+    sfx.correct();
+    patch((cur) => {
+      const players = { ...cur.players };
+      if (winner && players[winner]) players[winner] = { ...players[winner], score: players[winner].score + 300 };
+      return { phase: "reveal", players };
+    });
+  }
+
   function startGame() {
     const f = game!.format;
     if (f === "mc") mcStart(0);
     else if (f === "board") patch({ phase: "board", qKey: qk("board") });
     else if (f === "buzzer") buzzGo(0);
+    else if (f === "bingo") bingoStart(1);
+    else if (f === "mostlikely") mlStart(0);
+    else if (f === "impostor") impStart(0);
+    else if (f === "wheel") wheelStart(0);
+    else if (f === "price") priceStart(0);
     else topGo(0);
   }
   function endGame() { sfx.fanfare(); patch({ phase: "end", buzzOpen: false }); }
@@ -313,6 +515,11 @@ export default function HostPage({ params }: { params: Promise<{ id: string }> }
               onReveal={() => patch({ showAnswer: true, buzzOpen: false })} onNext={() => buzzGo(st.i + 1)} onReopen={() => patch({ buzzOpen: true, order: [], locked: [] })} />}
             {game.format === "top" && <TopStage st={st} data={game.data as TopData} onReveal={topReveal} onStrike={topStrike} onBank={topBank}
               onNext={() => topGo(st.i + 1)} onReopen={() => patch({ buzzOpen: true, order: [], locked: [] })} onRevealAll={() => patch((s) => ({ revealed: (game.data as TopData).rounds[s.i].answers.map((_, k) => k) }))} />}
+            {game.format === "bingo" && <BingoStage st={st} data={game.data as BingoData} players={players} onDraw={bingoDraw} onNewRound={() => bingoStart((st.bingoRound || 1) + 1)} />}
+            {game.format === "mostlikely" && <MostLikelyStage st={st} data={game.data as MostLikelyData} players={players} onReveal={mlReveal} onNext={() => mlStart(st.i + 1)} />}
+            {game.format === "impostor" && <ImpostorStage st={st} data={game.data as ImpostorData} players={players} onOpenVote={impOpenVote} onReveal={impReveal} onNext={() => impStart(st.i + 1)} />}
+            {game.format === "wheel" && <WheelStage st={st} data={game.data as WheelData} onSpin={wheelSpinResult} onGuessLetter={wheelGuessLetter} onSolve={() => { sfx.reveal(); patch({ wheelSolved: true, buzzOpen: false }); }} onNext={() => wheelStart(st.i + 1)} onAwardSolve={wheelAwardSolve} />}
+            {game.format === "price" && <PriceStage st={st} data={game.data as PriceData} players={players} onReveal={priceReveal} onNext={() => priceStart(st.i + 1)} />}
           </div>
           <Scoreboard st={st} players={players} onAdjust={adjust} step={stepFor(st, game)} />
         </div>
@@ -344,7 +551,71 @@ function toPublic(st: HostState, game: Game): PublicState {
     base.mc = { options: q.options, time: q.time, remainingMs: 0, answered: Object.keys(st.answers),
       ...(st.phase !== "q" ? { correct: q.correct, gained: st.gained } : {}) };
   }
-  if (game.format !== "mc") {
+  if (game.format === "bingo" && st.phase !== "lobby" && st.phase !== "end") {
+    const d = game.data as BingoData;
+    base.label = `Bingo · Round ${st.bingoRound || 1}`;
+    base.bingo = {
+      items: d.items,
+      drawn: st.bingoDrawn || [],
+      winners: st.bingoWinners || [],
+      round: st.bingoRound || 1,
+    };
+  } else if (game.format === "mostlikely" && (st.phase === "q" || st.phase === "reveal")) {
+    const d = game.data as MostLikelyData;
+    const votes = st.votes || {};
+    const tally: Record<string, number> = {};
+    for (const target of Object.values(votes)) tally[target] = (tally[target] || 0) + 1;
+    const topCount = Math.max(0, ...Object.values(tally));
+    const winners = Object.entries(tally).filter(([, c]) => c === topCount && c > 0).map(([pid]) => pid);
+    base.label = `Prompt ${st.i + 1} of ${d.prompts.length}`;
+    base.mostlikely = {
+      prompt: d.prompts[st.i]?.text || "",
+      voted: Object.keys(votes),
+      ...(st.phase === "reveal" ? { tally, winners } : {}),
+    };
+  } else if (game.format === "impostor" && (st.phase === "q" || st.phase === "vote" || st.phase === "reveal")) {
+    const d = game.data as ImpostorData;
+    const w = d.words[st.i];
+    const votes = st.votes || {};
+    const tally: Record<string, number> = {};
+    for (const target of Object.values(votes)) tally[target] = (tally[target] || 0) + 1;
+    const ranked = Object.entries(tally).sort((a, b) => b[1] - a[1]);
+    base.label = `Round ${st.i + 1} of ${d.words.length}`;
+    base.impostor = {
+      category: w?.category || "Christmas",
+      grinchId: st.grinchId || "",
+      secretWord: w?.word || "",
+      voted: Object.keys(votes),
+      ...(st.phase === "reveal" ? { tally, caught: Boolean(ranked[0] && ranked[0][0] === st.grinchId) } : {}),
+    };
+  } else if (game.format === "price" && (st.phase === "q" || st.phase === "reveal")) {
+    const d = game.data as PriceData;
+    const it = d.items[st.i];
+    const guesses = st.guesses || {};
+    const rows = Object.entries(guesses)
+      .map(([pid, val]) => ({ pid, val, over: val > (it?.price ?? 0), diff: Math.abs((it?.price ?? 0) - val) }))
+      .sort((a, b) => (a.over !== b.over ? (a.over ? 1 : -1) : a.diff - b.diff));
+    base.label = `Item ${st.i + 1} of ${d.items.length}`;
+    base.price = {
+      itemName: it?.name || "",
+      emoji: it?.emoji || "🎁",
+      hint: it?.hint,
+      guessed: Object.keys(guesses),
+      ...(st.phase === "reveal" ? { actualPrice: it?.price, winnerId: rows[0]?.pid || null, guesses } : {}),
+    };
+  } else if (game.format === "wheel" && st.phase !== "lobby" && st.phase !== "end") {
+    const d = game.data as WheelData;
+    const p = d.puzzles[st.i];
+    base.label = `Puzzle ${st.i + 1} of ${d.puzzles.length}`;
+    base.buzz = { open: st.buzzOpen, order: st.order, locked: st.locked };
+    base.wheel = {
+      category: p?.category || "",
+      phrase: p?.phrase || "",
+      guessed: st.wheelGuessed || [],
+      spinValue: st.wheelSpin ?? null,
+      solved: !!st.wheelSolved,
+    };
+  } else if (game.format !== "mc") {
     base.buzz = { open: st.buzzOpen, order: st.order, locked: st.locked };
     if (game.format === "board" && st.cur) {
       const c = (game.data as BoardData).categories[st.cur.c];
