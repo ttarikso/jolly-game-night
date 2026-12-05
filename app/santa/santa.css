@@ -1,0 +1,161 @@
+/* Secret Santa: gift-wrap look. Scoped under .santa */
+.santa {
+  --paper: #fbf4e8;
+  --paper-2: #f4e7d3;
+  --kraft: #c89b6d;
+  --kraft-d: #a87a4c;
+  --red: #b3202a;
+  --red-d: #8e1620;
+  --green: #1f4d3a;
+  --green-d: #143428;
+  --gold: #c9962e;
+  --ink: #2b1d14;
+  --muted: #7a6656;
+  min-height: 100vh;
+  color: var(--ink);
+  background-color: var(--paper);
+  background-image:
+    radial-gradient(circle at 12% 8%, rgba(179, 32, 42, 0.06) 0 2px, transparent 3px),
+    radial-gradient(circle at 70% 40%, rgba(31, 77, 58, 0.06) 0 2px, transparent 3px),
+    radial-gradient(circle at 35% 80%, rgba(201, 150, 46, 0.08) 0 2px, transparent 3px);
+  background-size: 46px 46px, 58px 58px, 52px 52px;
+  font-family: var(--font-inter), system-ui, sans-serif;
+}
+.santa .f-display { font-family: var(--font-santa-display), Georgia, serif; letter-spacing: -0.01em; }
+.santa .f-hand { font-family: var(--font-santa-hand), cursive; }
+
+/* wrapping-paper bands */
+.santa .wrap-red {
+  background-color: var(--red);
+  background-image:
+    radial-gradient(circle, rgba(255, 222, 150, 0.55) 1.6px, transparent 2.4px),
+    radial-gradient(circle, rgba(255, 222, 150, 0.35) 1.2px, transparent 2px);
+  background-size: 34px 34px, 34px 34px;
+  background-position: 0 0, 17px 17px;
+}
+.santa .wrap-green {
+  background-color: var(--green);
+  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.16) 3px, transparent 3.6px);
+  background-size: 26px 26px;
+}
+.santa .wrap-stripe {
+  background: repeating-linear-gradient(-45deg, #fff8ef 0 14px, #e9c7bf 14px 15px, var(--red) 15px 24px, #fff8ef 24px 25px);
+}
+.santa .kraft {
+  background-color: var(--kraft);
+  background-image:
+    radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px),
+    radial-gradient(rgba(0, 0, 0, 0.05) 1px, transparent 1px);
+  background-size: 7px 7px, 11px 11px;
+}
+
+/* twine rule */
+.santa .twine {
+  height: 4px;
+  border-radius: 4px;
+  background: repeating-linear-gradient(90deg, var(--red) 0 8px, #fff 8px 14px);
+  opacity: 0.9;
+}
+
+/* cards */
+.santa .s-card {
+  background: #fffdf8;
+  border: 1px solid #ecdcc4;
+  border-radius: 22px;
+  box-shadow: 0 1px 0 #fff inset, 0 14px 34px -18px rgba(80, 45, 15, 0.35);
+}
+.santa .s-card-kraft {
+  border-radius: 22px;
+  border: 1px solid var(--kraft-d);
+  color: #2b1d14;
+  box-shadow: 0 14px 34px -18px rgba(80, 45, 15, 0.45);
+}
+
+/* buttons */
+.santa .s-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  border-radius: 999px; padding: 12px 22px; font-weight: 800; font-size: 15px;
+  transition: transform 0.12s ease, filter 0.15s ease, box-shadow 0.15s ease;
+  cursor: pointer; white-space: nowrap; border: 2px solid transparent;
+}
+.santa .s-btn:hover { transform: translateY(-1px); }
+.santa .s-btn:active { transform: translateY(1px); }
+.santa .s-btn:disabled { opacity: 0.5; pointer-events: none; }
+.santa .s-btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.santa .s-btn-red { background: var(--red); color: #fff; box-shadow: 0 6px 0 var(--red-d), 0 12px 22px -10px rgba(142, 22, 32, 0.7); }
+.santa .s-btn-red:active { box-shadow: 0 2px 0 var(--red-d); }
+.santa .s-btn-green { background: var(--green); color: #fff; box-shadow: 0 6px 0 var(--green-d); }
+.santa .s-btn-green:active { box-shadow: 0 2px 0 var(--green-d); }
+.santa .s-btn-paper { background: #fffdf8; color: var(--ink); border-color: #e4cfb0; }
+.santa .s-btn-paper:hover { border-color: var(--kraft); }
+.santa .s-btn-sm { padding: 8px 14px; font-size: 13.5px; }
+
+/* inputs */
+.santa .s-input {
+  width: 100%; border-radius: 14px; border: 1.5px solid #e4cfb0; background: #fff;
+  padding: 11px 14px; font-size: 15px; color: var(--ink); outline: none; transition: border-color 0.15s, box-shadow 0.15s;
+}
+.santa .s-input::placeholder { color: #b5a08c; }
+.santa .s-input:focus { border-color: var(--red); box-shadow: 0 0 0 4px rgba(179, 32, 42, 0.12); }
+.santa .s-label { font-size: 13px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+
+.santa .chip {
+  display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 4px 11px;
+  font-size: 12.5px; font-weight: 800;
+}
+.santa .chip-green { background: rgba(31, 77, 58, 0.1); color: var(--green); }
+.santa .chip-red { background: rgba(179, 32, 42, 0.1); color: var(--red); }
+.santa .chip-kraft { background: rgba(200, 155, 109, 0.22); color: #6e4a26; }
+
+/* ---------- the present (reveal) ---------- */
+.santa .present { position: relative; width: 240px; height: 230px; margin: 0 auto; cursor: pointer; }
+.santa .present .box {
+  position: absolute; left: 14px; right: 14px; bottom: 0; height: 150px; border-radius: 10px;
+  box-shadow: inset 0 -14px 0 rgba(0, 0, 0, 0.12), 0 22px 30px -16px rgba(60, 10, 10, 0.6);
+}
+.santa .present .lid {
+  position: absolute; left: 0; right: 0; bottom: 140px; height: 46px; border-radius: 10px;
+  box-shadow: inset 0 -8px 0 rgba(0, 0, 0, 0.14), 0 6px 10px -6px rgba(0, 0, 0, 0.4);
+  transition: transform 0.9s cubic-bezier(0.2, 0.9, 0.3, 1.2), opacity 0.6s ease 0.35s;
+  z-index: 3;
+}
+.santa .present .ribbon-v { position: absolute; top: 0; bottom: 0; left: 50%; width: 28px; transform: translateX(-50%); background: var(--gold); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.25); }
+.santa .present .ribbon-h { position: absolute; left: 0; right: 0; top: 50%; height: 24px; transform: translateY(-50%); background: var(--gold); }
+.santa .present .bow { position: absolute; left: 50%; top: -34px; width: 110px; height: 44px; transform: translateX(-50%); }
+.santa .present .bow::before,
+.santa .present .bow::after {
+  content: ""; position: absolute; top: 4px; width: 50px; height: 36px; border: 9px solid var(--gold); border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+}
+.santa .present .bow::before { left: 2px; transform: rotate(-18deg); }
+.santa .present .bow::after { right: 2px; transform: rotate(18deg); }
+.santa .present .knot { position: absolute; left: 50%; top: -14px; width: 26px; height: 22px; transform: translateX(-50%); background: #ddb04b; border-radius: 8px; z-index: 2; }
+.santa .present.idle { animation: wiggle 2.6s ease-in-out infinite; }
+.santa .present.open .lid { transform: translate(70px, -190px) rotate(32deg); opacity: 0; }
+.santa .present.open { animation: none; cursor: default; }
+@keyframes wiggle {
+  0%, 70%, 100% { transform: rotate(0); }
+  74% { transform: rotate(-4deg); }
+  78% { transform: rotate(4deg); }
+  82% { transform: rotate(-3deg); }
+  86% { transform: rotate(2deg); }
+}
+.santa .tag-rise {
+  opacity: 0; transform: translateY(70px) scale(0.6) rotate(-6deg);
+  transition: transform 0.9s cubic-bezier(0.2, 0.9, 0.25, 1.25) 0.45s, opacity 0.4s ease 0.45s;
+}
+.santa .tag-rise.show { opacity: 1; transform: translateY(0) scale(1) rotate(-3deg); }
+
+.santa .confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 50; }
+.santa .confetti i {
+  position: absolute; top: -20px; width: 9px; height: 14px; border-radius: 2px; opacity: 0.95;
+  animation: fall linear forwards;
+}
+@keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
+
+.santa .float-slow { animation: floaty 6s ease-in-out infinite; }
+@keyframes floaty { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .santa .present.idle, .santa .float-slow { animation: none; }
+  .santa .present .lid, .santa .tag-rise { transition: none; }
+}

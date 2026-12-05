@@ -3,7 +3,10 @@ import { promises as fs } from "fs";
 import path from "path";
 import { createClient, SupabaseClient } from "@supabase/supabase-js";
 import type { EtsyAuth, Game, License, Format, GameData } from "./types";
-import { isEtsyConfigured, verifyReceipt } from "./etsy";
+import { isEtsyConfigured, verifyReceipt, type Product } from "./etsy";
+
+export const SANTA_PREFIX = "SANTA-";
+const isSanta = (orderId: string) => orderId.startsWith(SANTA_PREFIX);
 
 /* Data store. Uses Supabase (service role, server only) when SUPABASE_URL and
    SUPABASE_SERVICE_ROLE_KEY are set; otherwise a local JSON file for development. */
@@ -43,11 +46,18 @@ function code(n: number) {
   const b = randomBytes(n);
   return Array.from(b, (x) => ALPHA[x % ALPHA.length]).join("");
 }
-export function newKey() {
-  return `GN-${code(4)}-${code(4)}-${code(4)}`;
+export function newKey(product: Product = "game") {
+  return `${product === "santa" ? "SS" : "GN"}-${code(4)}-${code(4)}-${code(4)}`;
 }
 export function normOrder(s: string) {
   return String(s || "").replace(/[\s#-]/g, "").trim().toUpperCase();
+}
+/** Admin input: "SANTA 123", "SANTA-123", "S123" become SANTA-123; plain digits stay a game order. */
+function normAdminOrder(s: string) {
+  const raw = String(s || "").trim().toUpperCase();
+  const santa = /^S(ANTA)?[\s#-]*\d/.test(raw);
+  const digits = raw.replace(/\D/g, "");
+  return santa ? SANTA_PREFIX + digits : digits;
 }
 const normEmail = (s: string) => String(s || "").trim().toLowerCase();
 
@@ -113,7 +123,13 @@ export async function saveEtsyAuth(auth: {
 }
 
 // ------------------------------------------------------------------ licenses
-export async function licenseByKey(key: string): Promise<License | null> {
+export async function licenseByKey(key: string, product: Product = "game"): Promise<License | null> {
+  const lic = await licenseByKeyAny(key);
+  if (!lic) return null;
+  return isSanta(lic.order_id) === (product === "santa") ? lic : null;
+}
+
+async function licenseByKeyAny(key: string): Promise<License | null> {
   if (!key) return null;
   const s = supa();
   if (s) {
@@ -132,10 +148,11 @@ export async function licenseByKey(key: string): Promise<License | null> {
 
 export type RedeemResult = { ok: true; key: string; recovered: boolean } | { ok: false; error: string };
 
-export async function redeem(orderRaw: string, emailRaw: string): Promise<RedeemResult> {
-  const order_id = normOrder(orderRaw);
+export async function redeem(orderRaw: string, emailRaw: string, product: Product = "game"): Promise<RedeemResult> {
+  const receipt_id = normOrder(orderRaw);
+  const order_id = product === "santa" ? SANTA_PREFIX + receipt_id : receipt_id;
   const email = normEmail(emailRaw);
-  if (!/^\d{6,14}$/.test(order_id) || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+  if (!/^\d{6,14}$/.test(receipt_id) || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
     return {
       ok: false,
       error: "Please enter a valid numeric Etsy order number (from your Etsy receipt) and email address.",
@@ -159,7 +176,7 @@ export async function redeem(orderRaw: string, emailRaw: string): Promise<Redeem
     return { ok: false, error: "This order has already been activated with a different email. Message us on Etsy if you need help." };
   }
 
-  const key = newKey();
+  const key = newKey(product);
   const now = new Date().toISOString();
 
   // If pre-seeded in /admin as 'available', claim it directly
@@ -186,7 +203,7 @@ export async function redeem(orderRaw: string, emailRaw: string): Promise<Redeem
       };
     }
   } else {
-    const verdict = await verifyReceipt(order_id);
+    const verdict = await verifyReceipt(receipt_id, product);
     if (!verdict.ok) {
       switch (verdict.reason) {
         case "not_found":
@@ -197,7 +214,10 @@ export async function redeem(orderRaw: string, emailRaw: string): Promise<Redeem
         case "other_listing":
           return {
             ok: false,
-            error: "This order number is not for a Jolly Christmas Game Night listing. Message us on Etsy if you need help.",
+            error:
+              product === "santa"
+                ? "This order number is not for a Secret Santa listing. Message us on Etsy if you need help."
+                : "This order number is not for a Jolly Christmas Game Night listing. Message us on Etsy if you need help.",
           };
         case "refunded":
           return {
@@ -246,7 +266,7 @@ export async function redeem(orderRaw: string, emailRaw: string): Promise<Redeem
 }
 
 export async function addOrders(ids: string[]): Promise<{ added: number; skipped: number }> {
-  const clean = Array.from(new Set(ids.map(normOrder).filter((x) => /^\d{6,14}$/.test(x))));
+  const clean = Array.from(new Set(ids.map(normAdminOrder).filter((x) => /^(SANTA-)?\d{6,14}$/.test(x))));
   const s = supa();
   if (s) {
     const { data: existing } = await s.from("licenses").select("order_id").in("order_id", clean);

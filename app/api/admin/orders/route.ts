@@ -20,5 +20,6 @@ function extractOrderIds(text: string): string[] {
   if (col >= 0) {
     return lines.slice(1).map((l) => (l.match(/("([^"]|"")*"|[^,]*)(,|$)/g) || [])[col] || "").map((v) => v.replace(/[",]/g, "").trim()).filter(Boolean);
   }
-  return text.split(/[\s,;]+/).map((s) => s.trim()).filter((s) => /^\d{6,}$/.test(s));
+  // Plain list. Prefix a number with "SANTA" (e.g. "SANTA 3456789012") to add a Secret Santa order.
+  return Array.from(text.matchAll(/(?:\bSANTA[\s#-]*)?\d{6,}/gi), (m) => m[0].trim());
 }
