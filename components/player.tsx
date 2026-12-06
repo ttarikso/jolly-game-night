@@ -8,6 +8,7 @@ import { AVATARS, AvatarBadge, getAvatar } from "@/lib/avatars";
 import type { PublicState, ToPlayer } from "@/lib/protocol";
 import { TEAM_COLORS } from "@/lib/protocol";
 import { BingoPhone, MostLikelyPhone, ImpostorPhone, PricePhone } from "@/components/new-player-views";
+import { WinnerCard } from "@/components/WinnerCard";
 
 type Meta = { title: string; format: string; teams: boolean; theme: string };
 
@@ -283,7 +284,16 @@ export function PlayerApp({ pin }: { pin: string }) {
       : state.players.map((p) => ({ k: p.id, s: p.score }));
     const mine = state.teamsMode ? String(me.team) : me.id;
     const rank = list.sort((a, b) => b.s - a.s).findIndex((x) => x.k === mine) + 1;
-    body = wait(rank === 1 ? "🏆 You won!" : `You finished #${rank}`, "Thanks for playing! Merry Christmas 🎄");
+    const myFinalScore = state.teamsMode && me.team != null ? state.teams[me.team]?.score ?? 0 : me.score;
+    body = (
+      <WinnerCard
+        name={state.teamsMode && me.team != null ? state.teams[me.team]?.name || me.name : me.name}
+        avatar={me.avatar || avatar}
+        rank={Math.max(1, rank)}
+        score={myFinalScore}
+        gameTitle={state.title}
+      />
+    );
   } else if (state.format === "mc" && state.mc) {
     const mc = state.mc;
     const answered = myAnswer?.qKey === state.qKey;
@@ -408,7 +418,7 @@ export function PlayerApp({ pin }: { pin: string }) {
   } else body = wait("Get ready…");
 
   return (
-    <Stage theme={meta.theme} className="flex flex-col min-h-[100dvh]">
+    <Stage theme={state?.theme || meta.theme} className="flex flex-col min-h-[100dvh]">
       {header}
       {body}
     </Stage>

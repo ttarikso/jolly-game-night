@@ -280,7 +280,17 @@ export function Scoreboard({ st, players, onAdjust, step }: { st: HostState; pla
   );
 }
 
-export function Podium({ st, game, onAgain }: { st: HostState; game: Game; onAgain: () => void }) {
+export function Podium({
+  st,
+  game,
+  onAgain,
+  onSwitchGame,
+}: {
+  st: HostState;
+  game: Game;
+  onAgain: () => void;
+  onSwitchGame?: () => void;
+}) {
   const list = st.teamsMode
     ? st.teams.map((t, i) => ({ k: String(i), label: t.name, score: t.score, avatar: undefined as string | undefined }))
     : Object.values(st.players).map((p) => ({ k: p.id, label: p.name, score: p.score, avatar: p.avatar }));
@@ -303,9 +313,14 @@ export function Podium({ st, game, onAgain }: { st: HostState; game: Game; onAga
       <div className="grid grid-cols-3 gap-4 items-end mt-10">
         {col(b, "h-28", "🥈", ".2s")}{col(a, "h-44", "🏆", "0s")}{col(c, "h-20", "🥉", ".4s")}
       </div>
-      <div className="flex gap-3 mt-10">
-        <button className="btn btn-gold" onClick={onAgain}>Play again</button>
-        <a className="btn btn-ghost" href="/dashboard">My games</a>
+      <div className="flex flex-wrap justify-center gap-3 mt-10">
+        {onSwitchGame && (
+          <button className="btn btn-gold text-base px-7 shadow-xl" onClick={onSwitchGame}>
+            🎮 Play Another Game (Same Room)
+          </button>
+        )}
+        <button className="btn btn-ghost" onClick={onAgain}>New PIN</button>
+        <a className="btn btn-ghost" href="/dashboard">My Studio</a>
       </div>
       <p className="mt-4 text-sm text-cream-200/60">{game.title}</p>
     </div>

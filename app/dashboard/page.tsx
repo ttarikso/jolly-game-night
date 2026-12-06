@@ -188,6 +188,9 @@ function Dashboard() {
   const [customTitle, setCustomTitle] = useState<string>("Christmas Bingo");
   const [genCount, setGenCount] = useState<number>(32);
   const [genTheme, setGenTheme] = useState<string>("pine");
+  const [showPersonalize, setShowPersonalize] = useState<boolean>(false);
+  const [groupName, setGroupName] = useState<string>("");
+  const [guestNames, setGuestNames] = useState<string>("");
 
   const activeTab = GAME_TABS.find((t) => t.id === activeTabId) || GAME_TABS[0];
 
@@ -245,6 +248,12 @@ function Dashboard() {
 
   function handleBuildGame(playImmediately: boolean) {
     const v = activeTab.variants?.find((x) => x.id === variantId);
+    const baseTitle = customTitle.trim() || activeTab.defaultTitle;
+    const defaultForTab = v?.title || activeTab.defaultTitle;
+    const finalTitle =
+      groupName.trim() && baseTitle === defaultForTab
+        ? `${groupName.trim()} · ${baseTitle}`
+        : baseTitle;
     create(
       {
         generate: true,
@@ -253,7 +262,9 @@ function Dashboard() {
         count: genCount,
         theme: genTheme,
         teams: activeTab.teams,
-        title: customTitle.trim() || activeTab.defaultTitle,
+        title: finalTitle,
+        groupName: groupName.trim() || undefined,
+        guests: guestNames.trim() || undefined,
       },
       playImmediately ? "build-play" : "build-edit",
       playImmediately
@@ -424,7 +435,51 @@ function Dashboard() {
             </label>
           </div>
 
-          <div className="flex flex-wrap gap-3 mt-6 justify-end">
+          {/* Optional Quick Personalize */}
+          <div className="mt-4 pt-3 border-t border-white/10">
+            <button
+              type="button"
+              onClick={() => setShowPersonalize((v) => !v)}
+              className="text-xs font-bold text-gold-300 hover:text-gold-200 inline-flex items-center gap-1.5 transition"
+            >
+              <span>✨ {showPersonalize ? "Hide personalization" : "Personalize with your family / office & guest names (optional)"}</span>
+              <span className="opacity-70">{showPersonalize ? "▲" : "▼"}</span>
+            </button>
+
+            {showPersonalize && (
+              <div className="grid sm:grid-cols-2 gap-3 mt-3 bg-black/20 rounded-2xl p-3.5 border border-white/10">
+                <label className="block">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-cream-200/80">
+                    Family / Group / Office Name
+                  </span>
+                  <input
+                    className="input mt-1 text-sm"
+                    value={groupName}
+                    onChange={(e) => setGroupName(e.target.value)}
+                    placeholder="e.g. The Smiths, Marketing Team"
+                    maxLength={50}
+                  />
+                </label>
+                <label className="block">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-cream-200/80">
+                    Guest Names (comma-separated)
+                  </span>
+                  <input
+                    className="input mt-1 text-sm"
+                    value={guestNames}
+                    onChange={(e) => setGuestNames(e.target.value)}
+                    placeholder="e.g. Mom, Dad, Sarah, Mike"
+                    maxLength={180}
+                  />
+                </label>
+                <p className="sm:col-span-2 text-[11px] text-cream-200/65">
+                  Automatically weaves your group and guest names into custom prompts, icebreakers, and game titles.
+                </p>
+              </div>
+            )}
+          </div>
+
+          <div className="flex flex-wrap gap-3 mt-5 justify-end">
             <button
               type="button"
               disabled={!!busy}

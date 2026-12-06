@@ -4,7 +4,7 @@ import Link from "next/link";
 import QRCode from "qrcode";
 import { Logo, Stage } from "@/components/ui";
 import { api, openRoom, Room, siteUrl } from "@/lib/realtime";
-import { sfx, setMuted } from "@/lib/sound";
+import { sfx, setMuted, startMusic, stopMusic } from "@/lib/sound";
 import { AvatarBadge } from "@/lib/avatars";
 import type {
   Game,
@@ -18,8 +18,9 @@ import type {
   WheelData,
   PriceData,
 } from "@/lib/types";
-import { PublicState, PPlayer, PTeam, Phase, ToHost, TEAM_NAMES, mcPoints } from "@/lib/protocol";
+import { PublicState, PPlayer, PTeam, Phase, ToHost, RemoteAction, TEAM_NAMES, mcPoints } from "@/lib/protocol";
 import { McStage, BoardStage, BuzzStage, TopStage, Scoreboard, Podium } from "@/components/host";
+import { RemoteModal, SwitchGameModal } from "@/components/HostModals";
 import {
   BingoStage,
   MostLikelyStage,
@@ -30,6 +31,7 @@ import {
 
 export interface HostState {
   pin: string;
+  remoteToken?: string;
   phase: Phase;
   teamsMode: boolean;
   teams: PTeam[];
@@ -68,8 +70,11 @@ export interface HostState {
   guesses?: Record<string, number>;
 }
 
+const makeToken = () =>
+  Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 6);
+
 const fresh = (pin: string, game: Game): HostState => ({
-  pin, phase: "lobby", teamsMode: game.format === "top" ? true : game.teams,
+  pin, remoteToken: makeToken(), phase: "lobby", teamsMode: game.format === "top" ? true : game.teams,
   teams: TEAM_NAMES.slice(0, 2).map((name) => ({ name, score: 0 })),
   players: {}, i: 0, qKey: "lobby", startedAt: 0, answers: {}, gained: {},
   buzzOpen: false, order: [], locked: [], showAnswer: false, used: [], cur: null,
@@ -87,10 +92,15 @@ export default function HostPage({ params }: { params: Promise<{ id: string }> }
   const [st, setSt] = useState<HostState | null>(null);
   const [qr, setQr] = useState("");
   const [muted, setMute] = useState(false);
+  const [musicOn, setMusicOn] = useState(false);
+  const [showRemote, setShowRemote] = useState(false);
+  const [showSwitch, setShowSwitch] = useState(false);
   const [now, setNow] = useState(Date.now());
   const room = useRef<Room | null>(null);
   const stRef = useRef<HostState | null>(null);
   const gameRef = useRef<Game | null>(null);
+  const resumedRef = useRef(false);
+  const remoteRef = useRef<(action: RemoteAction) => void>(() => {});
   stRef.current = st;
   gameRef.current = game;
 
@@ -98,14 +108,18 @@ export default function HostPage({ params }: { params: Promise<{ id: string }> }
     api<{ game: Game }>(`/api/games/${id}`).then(({ game }) => setGame(game)).catch((e) => setErr(e.message));
   }, [id]);
 
-  // resume a running game after a reload
+  // resume a running game after a reload (only once on initial load, never on in-room switch)
   useEffect(() => {
-    if (!game) return;
+    if (!game || resumedRef.current) return;
+    resumedRef.current = true;
     try {
       const saved = localStorage.getItem(`gn_live_${id}`);
       if (saved) {
         const s = JSON.parse(saved) as HostState & { savedAt: number };
-        if (Date.now() - s.savedAt < 1000 * 60 * 60 * 6) connect(s);
+        if (Date.now() - s.savedAt < 1000 * 60 * 60 * 6) {
+          if (!s.remoteToken) s.remoteToken = makeToken();
+          connect(s);
+        }
       }
     } catch {}
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -122,6 +136,12 @@ export default function HostPage({ params }: { params: Promise<{ id: string }> }
     setSt((s) => {
       if (!s || !g) return s;
       if (m.type === "hello") return { ...s }; // new object -> immediate state broadcast
+      if (m.type === "remote") {
+        if (s.remoteToken && m.token === s.remoteToken) {
+          setTimeout(() => remoteRef.current(m.action), 0);
+        }
+        return s;
+      }
       if (m.type === "join") {
         const name = String(m.name || "Player").slice(0, 24);
         const prev = s.players[m.pid];
@@ -195,7 +215,10 @@ export default function HostPage({ params }: { params: Promise<{ id: string }> }
     }, 6000);
     return () => clearInterval(iv);
   }, []);
-  useEffect(() => () => room.current?.close(), []);
+  useEffect(() => () => {
+    stopMusic();
+    room.current?.close();
+  }, []);
 
   // mc timer
   useEffect(() => {
@@ -461,8 +484,87 @@ export default function HostPage({ params }: { params: Promise<{ id: string }> }
   function resetAll() {
     if (!confirm("End this live game and start over with a new PIN?")) return;
     try { localStorage.removeItem(`gn_live_${id}`); } catch {}
+    stopMusic();
+    setMusicOn(false);
     room.current?.close(); room.current = null; setSt(null);
   }
+  function switchGameInRoom(nextGame: Game, keepScores: boolean) {
+    setShowSwitch(false);
+    const cur = stRef.current;
+    if (!cur) return;
+    const nextTeamsMode = nextGame.format === "top" ? true : nextGame.teams;
+    const baseTeams = cur.teams.length >= 2
+      ? cur.teams.map((t) => ({ ...t, score: keepScores ? t.score : 0 }))
+      : TEAM_NAMES.slice(0, 2).map((name) => ({ name, score: 0 }));
+    const nextPlayers: Record<string, PPlayer> = {};
+    const entries = Object.entries(cur.players);
+    entries.forEach(([pid, p], idx) => {
+      const assignedTeam = nextTeamsMode
+        ? (p.team != null && p.team < baseTeams.length ? p.team : idx % baseTeams.length)
+        : null;
+      nextPlayers[pid] = {
+        ...p,
+        team: assignedTeam,
+        score: keepScores ? p.score : 0,
+      };
+    });
+    gameRef.current = nextGame;
+    setGame(nextGame);
+    sfx.reveal();
+    setSt({
+      ...fresh(cur.pin, nextGame),
+      remoteToken: cur.remoteToken || makeToken(),
+      phase: "lobby",
+      qKey: qk("switch"),
+      teamsMode: nextTeamsMode,
+      teams: baseTeams,
+      players: nextPlayers,
+    });
+  }
+
+  remoteRef.current = (action: RemoteAction) => {
+    const s = stRef.current;
+    const g = gameRef.current;
+    if (!s || !g) return;
+    if (action === "start") {
+      if (s.phase === "lobby") startGame();
+      return;
+    }
+    if (action === "end") { endGame(); return; }
+    if (action === "draw") { if (g.format === "bingo") bingoDraw(); return; }
+    if (action === "strike") { if (g.format === "top") topStrike(); return; }
+    if (action === "openVote") { if (g.format === "impostor" && s.phase === "q") impOpenVote(); return; }
+    if (action === "reopenBuzz") { patch({ buzzOpen: true, order: [], locked: [] }); return; }
+    if (action === "right") { markRight(stepFor(s, g)); return; }
+    if (action === "wrong") { markWrong(); return; }
+    if (action === "reveal") {
+      if (g.format === "mc") mcReveal();
+      else if (g.format === "mostlikely") mlReveal();
+      else if (g.format === "impostor") impReveal();
+      else if (g.format === "price") priceReveal();
+      else if (g.format === "wheel") { sfx.reveal(); patch({ wheelSolved: true, buzzOpen: false }); }
+      else if (g.format === "top") {
+        const answers = (g.data as TopData).rounds[s.i]?.answers || [];
+        patch({ revealed: answers.map((_, k) => k) });
+      } else {
+        patch({ showAnswer: true, buzzOpen: false });
+      }
+      return;
+    }
+    if (action === "next") {
+      if (g.format === "mc") {
+        if (s.phase === "reveal") patch({ phase: "scores" });
+        else mcStart(s.i + 1);
+      } else if (g.format === "mostlikely") mlStart(s.i + 1);
+      else if (g.format === "impostor") impStart(s.i + 1);
+      else if (g.format === "price") priceStart(s.i + 1);
+      else if (g.format === "wheel") wheelStart(s.i + 1);
+      else if (g.format === "top") topGo(s.i + 1);
+      else if (g.format === "buzzer") buzzGo(s.i + 1);
+      else if (g.format === "board") boardBack();
+      else if (g.format === "bingo") bingoStart((s.bingoRound || 1) + 1);
+    }
+  };
   useEffect(() => { if (st?.phase === "end") sfx.fanfare(); }, [st?.phase]);
 
   // ------------------------------------------------------------------ render
@@ -485,9 +587,54 @@ export default function HostPage({ params }: { params: Promise<{ id: string }> }
 
   const players = Object.values(st.players);
   const toolbar = (
-    <div className="!fixed top-3 right-3 z-20 flex gap-2 text-sm">
-      <button className="btn btn-ghost !px-3 !py-1.5" onClick={() => { setMute(!muted); setMuted(!muted); }}>{muted ? "🔇" : "🔊"}</button>
-      {st.phase !== "lobby" && st.phase !== "end" && <button className="btn btn-ghost !px-3 !py-1.5" onClick={endGame}>Finish game</button>}
+    <div className="!fixed top-3 right-3 z-20 flex flex-wrap justify-end gap-2 text-sm">
+      <button
+        className={`btn !px-3 !py-1.5 ${musicOn ? "btn-gold" : "btn-ghost"}`}
+        title="Toggle cozy holiday background music"
+        onClick={() => {
+          if (musicOn) {
+            stopMusic();
+            setMusicOn(false);
+          } else {
+            if (muted) {
+              setMute(false);
+              setMuted(false);
+            }
+            sfx.unlock();
+            startMusic();
+            setMusicOn(true);
+          }
+        }}
+      >
+        {musicOn ? "🎵 Music On" : "🎵 Music"}
+      </button>
+      <button
+        className="btn btn-ghost !px-3 !py-1.5"
+        title="Control TV from your phone"
+        onClick={() => setShowRemote(true)}
+      >
+        📱 Remote
+      </button>
+      <button
+        className="btn btn-ghost !px-3 !py-1.5"
+        title="Switch to another game on this same PIN"
+        onClick={() => setShowSwitch(true)}
+      >
+        🎮 Switch
+      </button>
+      <button
+        className="btn btn-ghost !px-3 !py-1.5"
+        title="Mute / Unmute SFX"
+        onClick={() => {
+          const next = !muted;
+          setMute(next);
+          setMuted(next);
+          if (next) setMusicOn(false);
+        }}
+      >
+        {muted ? "🔇" : "🔊"}
+      </button>
+      {st.phase !== "lobby" && st.phase !== "end" && <button className="btn btn-ghost !px-3 !py-1.5" onClick={endGame}>Finish</button>}
       <button className="btn btn-ghost !px-3 !py-1.5" onClick={resetAll}>New PIN</button>
       <button className="btn btn-ghost !px-3 !py-1.5" onClick={() => document.documentElement.requestFullscreen?.()}>⛶</button>
     </div>
@@ -496,6 +643,19 @@ export default function HostPage({ params }: { params: Promise<{ id: string }> }
   return (
     <Stage theme={game.theme} className="flex flex-col">
       {toolbar}
+      {showRemote && st.remoteToken && (
+        <RemoteModal
+          url={`${siteUrl()}/remote/${st.pin}?t=${st.remoteToken}`}
+          onClose={() => setShowRemote(false)}
+        />
+      )}
+      {showSwitch && (
+        <SwitchGameModal
+          currentId={game.id}
+          onPickGame={switchGameInRoom}
+          onClose={() => setShowSwitch(false)}
+        />
+      )}
       {st.phase !== "lobby" && st.phase !== "end" && (
         <div className="px-6 pt-3 text-sm text-cream-200/80">Join at <b className="text-gold-400">{siteUrl().replace(/^https?:\/\//, "")}/join</b> · PIN <b className="text-gold-400 font-block tracking-widest">{st.pin}</b></div>
       )}
@@ -503,7 +663,7 @@ export default function HostPage({ params }: { params: Promise<{ id: string }> }
         <Lobby st={st} game={game} qr={qr} joinUrl={joinUrl} players={players}
           onTeams={(teams) => patch({ teams })} onStart={startGame} />
       )}
-      {st.phase === "end" && <Podium st={st} game={game} onAgain={resetAll} />}
+      {st.phase === "end" && <Podium st={st} game={game} onAgain={resetAll} onSwitchGame={() => setShowSwitch(true)} />}
       {st.phase !== "lobby" && st.phase !== "end" && (
         <div className="flex-1 grid lg:grid-cols-[1fr_18rem] gap-4 p-4 pt-2">
           <div className="min-w-0">

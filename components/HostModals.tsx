@@ -1,0 +1,182 @@
+"use client";
+import { useEffect, useState } from "react";
+import QRCode from "qrcode";
+import { api } from "@/lib/realtime";
+import { TEMPLATES } from "@/lib/templates";
+import { FORMAT_INFO, Format, Game } from "@/lib/types";
+
+export function RemoteModal({
+  url,
+  onClose,
+}: {
+  url: string;
+  onClose: () => void;
+}) {
+  const [qr, setQr] = useState("");
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (url) {
+      QRCode.toDataURL(url, {
+        margin: 1,
+        width: 280,
+        color: { dark: "#0E3B2E", light: "#FFFBF3" },
+      }).then(setQr);
+    }
+  }, [url]);
+
+  return (
+    <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm grid place-items-center p-4" onClick={onClose}>
+      <div className="card p-6 max-w-sm w-full text-center space-y-4" onClick={(e) => e.stopPropagation()}>
+        <div className="flex items-center justify-between">
+          <span className="label !text-cran-600">📱 Host Phone Remote</span>
+          <button onClick={onClose} className="w-8 h-8 rounded-full bg-cream-200 text-ink font-bold text-sm">
+            ✕
+          </button>
+        </div>
+        <h3 className="font-display text-2xl text-pine-900">Control TV From Your Phone</h3>
+        <p className="text-xs text-ink/70">
+          Scan this private QR with the <b>host&apos;s phone</b> to tap Next, Reveal, Strike, or Draw Bingo from the couch. Players cannot access this link.
+        </p>
+        {qr && <img src={qr} alt="Host remote QR" className="mx-auto w-52 h-52 rounded-xl border border-cream-200" />}
+        <button
+          type="button"
+          className="btn btn-gold w-full text-sm"
+          onClick={() => {
+            navigator.clipboard?.writeText(url);
+            setCopied(true);
+            setTimeout(() => setCopied(false), 1800);
+          }}
+        >
+          {copied ? "✓ Private Remote Link Copied!" : "Copy Private Remote Link"}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+type SavedRow = { id: string; title: string; format: Format; count: number };
+
+export function SwitchGameModal({
+  currentId,
+  onPickGame,
+  onClose,
+}: {
+  currentId: string;
+  onPickGame: (game: Game, keepScores: boolean) => void;
+  onClose: () => void;
+}) {
+  const [saved, setSaved] = useState<SavedRow[]>([]);
+  const [keepScores, setKeepScores] = useState(true);
+  const [loading, setLoading] = useState(true);
+  const [picking, setPicking] = useState("");
+
+  useEffect(() => {
+    api<{ games: SavedRow[] }>("/api/games")
+      .then((d) => setSaved(d.games || []))
+      .catch(() => {})
+      .finally(() => setLoading(false));
+  }, []);
+
+  async function pickSaved(id: string) {
+    setPicking(id);
+    try {
+      const { game } = await api<{ game: Game }>(`/api/games/${id}`);
+      onPickGame(game, keepScores);
+    } finally {
+      setPicking("");
+    }
+  }
+
+  function pickTemplate(slug: string) {
+    const t = TEMPLATES.find((x) => x.slug === slug);
+    if (!t) return;
+    const ephemeralGame: Game = {
+      id: `tpl-${t.slug}`,
+      license_id: "local",
+      title: t.title,
+      format: t.format,
+      teams: t.teams,
+      theme: t.theme,
+      data: structuredClone(t.data),
+      updated_at: new Date().toISOString(),
+    };
+    onPickGame(ephemeralGame, keepScores);
+  }
+
+  return (
+    <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm grid place-items-center p-4" onClick={onClose}>
+      <div
+        className="card p-6 max-w-2xl w-full max-h-[86vh] overflow-y-auto space-y-5"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <span className="label !text-cran-600">🔗 Same Room · Same PIN · Zero Re-Scan</span>
+            <h3 className="font-display text-2xl sm:text-3xl text-pine-900 mt-0.5">
+              Play Another Game With Everyone
+            </h3>
+          </div>
+          <button onClick={onClose} className="w-8 h-8 rounded-full bg-cream-200 text-ink font-bold text-sm shrink-0">
+            ✕
+          </button>
+        </div>
+
+        <label className="flex items-center gap-2.5 rounded-xl bg-cream-100 border border-cream-200 px-4 py-2.5 text-sm font-semibold text-pine-900 cursor-pointer">
+          <input
+            type="checkbox"
+            className="w-4 h-4 accent-cran-600"
+            checked={keepScores}
+            onChange={(e) => setKeepScores(e.target.checked)}
+          />
+          Keep everyone&apos;s current party scores into the next game
+        </label>
+
+        {!loading && saved.length > 0 && (
+          <div>
+            <p className="label mb-2">Your Saved Games</p>
+            <div className="grid sm:grid-cols-2 gap-2.5">
+              {saved.map((g) => (
+                <button
+                  key={g.id}
+                  disabled={!!picking}
+                  onClick={() => pickSaved(g.id)}
+                  className={`text-left rounded-xl p-3.5 border-2 transition ${
+                    g.id === currentId
+                      ? "border-cran-600 bg-cran-600/5"
+                      : "border-cream-200 hover:border-pine-700 bg-white"
+                  }`}
+                >
+                  <span className="text-[10px] font-bold uppercase text-cran-600">
+                    {FORMAT_INFO[g.format]?.name || g.format}
+                  </span>
+                  <div className="font-serif text-base font-bold text-pine-900 truncate">{g.title}</div>
+                  <span className="text-xs text-ink/60">{picking === g.id ? "Loading…" : "Launch now →"}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        <div>
+          <p className="label mb-2">Instant Play Any of the 17 Ready Holiday Packs</p>
+          <div className="grid sm:grid-cols-2 gap-2">
+            {TEMPLATES.map((t) => (
+              <button
+                key={t.slug}
+                onClick={() => pickTemplate(t.slug)}
+                className="text-left rounded-xl p-3 border border-cream-200 hover:border-cran-600 hover:bg-cream-100 bg-white transition flex items-center justify-between gap-2"
+              >
+                <div className="min-w-0">
+                  <div className="font-serif text-sm font-bold text-pine-900 truncate">{t.title}</div>
+                  <div className="text-[10px] font-bold uppercase text-ink/60">{FORMAT_INFO[t.format].name}</div>
+                </div>
+                <span className="text-xs font-bold text-cran-600 shrink-0">▶ Play</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

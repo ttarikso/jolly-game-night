@@ -4,6 +4,7 @@ import { listGames, createGame } from "@/lib/store";
 import { cleanData, FORMATS } from "@/lib/validate";
 import { TEMPLATES, BLANK } from "@/lib/templates";
 import { generateFullGameData } from "@/lib/generator";
+import { applyPersonalization } from "@/lib/personalize";
 import type { Format } from "@/lib/types";
 
 export async function GET(req: NextRequest) {
@@ -40,7 +41,8 @@ export async function POST(req: NextRequest) {
   if (body.generate) {
     const topic = String(body.topic || "mix");
     const count = Math.min(30, Math.max(1, Number(body.count) || 8));
-    const data = generateFullGameData(format, topic, count);
+    const raw = generateFullGameData(format, topic, count);
+    const data = applyPersonalization(format, raw, body.groupName, body.guests);
     const g = await createGame(lic.id, {
       title: String(body.title || "Christmas Party Game").slice(0, 120),
       format,

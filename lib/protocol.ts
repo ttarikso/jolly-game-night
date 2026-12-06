@@ -58,6 +58,18 @@ export interface PublicState {
   };
 }
 
+export type RemoteAction =
+  | "start"
+  | "next"
+  | "reveal"
+  | "draw"
+  | "strike"
+  | "openVote"
+  | "reopenBuzz"
+  | "right"
+  | "wrong"
+  | "end";
+
 export type ToHost =
   | { type: "hello" }
   | { type: "join"; pid: string; name: string; team: number | null; avatar?: string }
@@ -65,7 +77,8 @@ export type ToHost =
   | { type: "buzz"; pid: string; qKey: string }
   | { type: "bingo"; pid: string; qKey: string }
   | { type: "vote"; pid: string; qKey: string; target: string }
-  | { type: "guess"; pid: string; qKey: string; value: number };
+  | { type: "guess"; pid: string; qKey: string; value: number }
+  | { type: "remote"; token: string; action: RemoteAction };
 
 export type ToPlayer = { type: "state"; state: PublicState } | { type: "kick"; pid: string };
 
