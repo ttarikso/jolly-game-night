@@ -249,10 +249,10 @@ function Dashboard() {
   function handleBuildGame(playImmediately: boolean) {
     const v = activeTab.variants?.find((x) => x.id === variantId);
     const baseTitle = customTitle.trim() || activeTab.defaultTitle;
-    const defaultForTab = v?.title || activeTab.defaultTitle;
+    const gName = groupName.trim();
     const finalTitle =
-      groupName.trim() && baseTitle === defaultForTab
-        ? `${groupName.trim()} · ${baseTitle}`
+      gName && !baseTitle.toLowerCase().includes(gName.toLowerCase())
+        ? `${gName} · ${baseTitle}`
         : baseTitle;
     create(
       {
