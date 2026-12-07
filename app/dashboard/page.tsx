@@ -314,7 +314,7 @@ function Dashboard() {
         {err && <p className="mb-4 text-gold-400 font-bold">{err}</p>}
 
         {/* TOP HORIZONTAL 9-GAME TAB BAR */}
-        <div className="rounded-2xl bg-black/30 border border-white/15 p-1.5 backdrop-blur-md">
+        <div className="rounded-2xl bg-black/35 border border-white/15 p-1.5">
           <div className="flex items-center gap-1.5 overflow-x-auto [scrollbar-width:none]">
             {GAME_TABS.map((t) => {
               const active = t.id === activeTabId;

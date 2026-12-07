@@ -207,12 +207,12 @@ export default function HostPage({ params }: { params: Promise<{ id: string }> }
     }, 60);
     return () => clearTimeout(t);
   }, [pub, st, game, id]);
-  // heartbeat so late joiners and reconnecting phones catch up
+  // heartbeat so late joiners and reconnecting phones catch up (20s keeps CF WS traffic 70% lighter; new joiners also send instant "hello")
   useEffect(() => {
     const iv = setInterval(() => {
       const s = stRef.current, g = gameRef.current;
       if (s && g) room.current?.send({ type: "state", state: { ...toPublic(s, g), mc: s.phase === "q" && g.format === "mc" ? { ...toPublic(s, g).mc!, remainingMs: remaining(s, g) } : toPublic(s, g).mc } });
-    }, 6000);
+    }, 20000);
     return () => clearInterval(iv);
   }, []);
   useEffect(() => () => {

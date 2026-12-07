@@ -386,3 +386,40 @@ export async function getRoom(pin: string): Promise<{ pin: string; game: Game } 
   const game = await getGame(room.game_id);
   return game ? { pin, game } : null;
 }
+
+export async function getRoomMeta(
+  pin: string
+): Promise<{ pin: string; title: string; format: Format; teams: boolean; theme: string } | null> {
+  const s = supa();
+  if (s) {
+    const { data: room } = await s
+      .from("rooms")
+      .select("game_id, created_at")
+      .eq("pin", pin)
+      .maybeSingle();
+    if (!room) return null;
+    if (Date.now() - new Date(room.created_at).getTime() > 1000 * 60 * 60 * 24) return null;
+    const { data: game } = await s
+      .from("games")
+      .select("title, format, teams, theme")
+      .eq("id", room.game_id)
+      .maybeSingle();
+    if (!game) return null;
+    return {
+      pin,
+      title: game.title,
+      format: game.format as Format,
+      teams: Boolean(game.teams),
+      theme: game.theme || "pine",
+    };
+  }
+  const r = await getRoom(pin);
+  if (!r) return null;
+  return {
+    pin,
+    title: r.game.title,
+    format: r.game.format,
+    teams: r.game.teams,
+    theme: r.game.theme,
+  };
+}

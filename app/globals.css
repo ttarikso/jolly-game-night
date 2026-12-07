@@ -22,22 +22,6 @@ body { background: #06201A; color: #FBF3E4; -webkit-tap-highlight-color: transpa
     radial-gradient(ellipse 120% 90% at 50% 40%, var(--bg1), var(--bg2) 75%);
   position: relative; overflow: hidden;
 }
-.stage::before {
-  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .55;
-  background-image:
-    radial-gradient(1.5px 1.5px at 12% 18%, #fff 50%, transparent 51%),
-    radial-gradient(1px 1px at 28% 72%, #fff 50%, transparent 51%),
-    radial-gradient(2px 2px at 44% 30%, rgba(255,255,255,.8) 50%, transparent 51%),
-    radial-gradient(1px 1px at 63% 12%, #fff 50%, transparent 51%),
-    radial-gradient(1.5px 1.5px at 78% 64%, #fff 50%, transparent 51%),
-    radial-gradient(1px 1px at 90% 28%, #fff 50%, transparent 51%),
-    radial-gradient(2px 2px at 8% 88%, rgba(255,255,255,.7) 50%, transparent 51%),
-    radial-gradient(1px 1px at 55% 90%, #fff 50%, transparent 51%);
-  background-size: 420px 420px;
-  animation: snow 40s linear infinite;
-}
-@keyframes snow { from { background-position: 0 0; } to { background-position: 60px 420px; } }
-@media (prefers-reduced-motion: reduce) { .stage::before { animation: none; } }
 .stage > * { position: relative; }
 
 .card { background: #FFFBF3; color: #1F1B16; border-radius: 1.25rem; box-shadow: 0 10px 30px rgba(0,0,0,.25); }

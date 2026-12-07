@@ -327,11 +327,11 @@ export function NetflixGameRow() {
               }}
               type="button"
               onClick={() => selectCard(i)}
-              style={{ backgroundColor: g.panelBg }}
-              className={`relative shrink-0 rounded-2xl overflow-hidden text-left transition-[width,box-shadow,transform] duration-700 ease-[cubic-bezier(.22,1,.36,1)] h-[280px] sm:h-[310px] ${
+              style={{ backgroundColor: g.panelBg, contain: "layout style paint" }}
+              className={`relative shrink-0 rounded-2xl overflow-hidden text-left transition-[width,box-shadow] duration-300 ease-out h-[280px] sm:h-[310px] ${
                 active
-                  ? "w-[340px] sm:w-[560px] lg:w-[620px] ring-2 ring-white shadow-[0_14px_40px_rgba(0,0,0,0.4)]"
-                  : "w-[175px] sm:w-[205px] ring-1 ring-white/20 hover:ring-white/60 shadow-lg"
+                  ? "w-[340px] sm:w-[560px] lg:w-[620px] ring-2 ring-white shadow-[0_12px_32px_rgba(0,0,0,0.38)]"
+                  : "w-[175px] sm:w-[205px] ring-1 ring-white/20 hover:ring-white/60 shadow-md"
               }`}
             >
               {active ? (
@@ -341,6 +341,8 @@ export function NetflixGameRow() {
                     <img
                       src={g.image}
                       alt={g.title}
+                      decoding="async"
+                      fetchPriority={i < 3 ? "high" : "auto"}
                       className="h-full w-full object-cover"
                     />
                   </div>
@@ -362,7 +364,10 @@ export function NetflixGameRow() {
                   <img
                     src={g.image}
                     alt={g.title}
-                    className="h-full w-full object-cover transition-transform duration-500 hover:scale-105"
+                    decoding="async"
+                    loading={i > 4 ? "lazy" : "eager"}
+                    fetchPriority={i < 3 ? "high" : "auto"}
+                    className="h-full w-full object-cover transition-transform duration-300 hover:scale-105"
                   />
                   {/* Light clean bottom strip only behind the title so artwork stays 100% bright */}
                   <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/35 to-transparent pt-10 pb-3.5 px-3.5">
@@ -438,7 +443,9 @@ export function NetflixGameRow() {
               <img
                 src={p.img}
                 alt={p.title}
-                className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                loading="lazy"
+                decoding="async"
+                className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
               />
               <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent pt-8 pb-2.5 px-3">
                 <div className="font-serif text-sm font-bold text-white leading-tight">{p.title}</div>

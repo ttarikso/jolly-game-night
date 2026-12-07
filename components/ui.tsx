@@ -39,7 +39,7 @@ export function Logo({ size = "md" }: { size?: "sm" | "md" | "lg" }) {
 
 export function Header({ right }: { right?: React.ReactNode }) {
   return (
-    <header className="sticky top-0 z-30 border-b border-white/10 bg-[#0A2620]/95 backdrop-blur-md">
+    <header className="sticky top-0 z-30 border-b border-white/10 bg-[#0A2620]/98">
       <div className="flex items-center justify-between gap-3 px-4 sm:px-8 py-2.5 max-w-[1360px] mx-auto w-full">
         <Link href="/" aria-label={BRAND.name} className="shrink-0">
           <Logo size="sm" />
