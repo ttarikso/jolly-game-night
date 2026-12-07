@@ -888,20 +888,33 @@ export function generateBuzzerQuestions(topic: string, count: number, existingQu
   }));
 }
 
+function uniquePick<T>(primary: T[], fallback: T[], count: number, keyOf: (x: T) => string): T[] {
+  const out: T[] = [];
+  const used = new Set<string>();
+  for (const x of [...shuffle(primary), ...shuffle(fallback)]) {
+    const k = keyOf(x).trim().toLowerCase();
+    if (used.has(k)) continue;
+    used.add(k);
+    out.push(x);
+    if (out.length >= count) break;
+  }
+  return out;
+}
+
 export function generateBoardCategories(topic: string, count: number, existingNames: string[] = []): BoardCategory[] {
   const seen = new Set(existingNames.map((n) => n.trim().toLowerCase()));
   const pool = topic === "mix" ? BOARD_CATEGORY_BANK : BOARD_CATEGORY_BANK.filter((x) => x.topic === topic || x.topic === "mix");
   const fresh = pool.filter((x) => !seen.has(x.cat.name.trim().toLowerCase()));
-  const source = fresh.length >= count ? fresh : [...fresh, ...BOARD_CATEGORY_BANK];
-  return shuffle(source).slice(0, count).map((x) => structuredClone(x.cat));
+  const backup = BOARD_CATEGORY_BANK.filter((x) => !seen.has(x.cat.name.trim().toLowerCase()));
+  return uniquePick(fresh, backup, count, (x) => x.cat.name).map((x) => structuredClone(x.cat));
 }
 
 export function generateTopRounds(topic: string, count: number, existingQuestions: string[] = []): TopRound[] {
   const seen = new Set(existingQuestions.map((q) => q.trim().toLowerCase()));
   const pool = topic === "mix" ? TOP_ROUNDS_BANK : TOP_ROUNDS_BANK.filter((x) => x.topic === topic || x.topic === "feud_family");
   const fresh = pool.filter((x) => !seen.has(x.round.q.trim().toLowerCase()));
-  const source = fresh.length >= count ? fresh : [...fresh, ...TOP_ROUNDS_BANK];
-  return shuffle(source).slice(0, count).map((x) => structuredClone(x.round));
+  const backup = TOP_ROUNDS_BANK.filter((x) => !seen.has(x.round.q.trim().toLowerCase()));
+  return uniquePick(fresh, backup, count, (x) => x.round.q).map((x) => structuredClone(x.round));
 }
 
 export function generateFullGameData(format: Format, topic: string, count: number): GameData {

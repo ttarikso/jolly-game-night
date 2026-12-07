@@ -68,6 +68,8 @@ export interface HostState {
   wheelSolved?: boolean;
   // price
   guesses?: Record<string, number>;
+  // auto-advance pending after a resolved buzz question
+  autoNext?: boolean;
 }
 
 const makeToken = () =>
@@ -97,6 +99,7 @@ export default function HostPage({ params }: { params: Promise<{ id: string }> }
   const [showSwitch, setShowSwitch] = useState(false);
   const [now, setNow] = useState(Date.now());
   const room = useRef<Room | null>(null);
+  const autoRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const stRef = useRef<HostState | null>(null);
   const gameRef = useRef<Game | null>(null);
   const resumedRef = useRef(false);
@@ -217,6 +220,7 @@ export default function HostPage({ params }: { params: Promise<{ id: string }> }
   }, []);
   useEffect(() => () => {
     stopMusic();
+    if (autoRef.current) clearTimeout(autoRef.current);
     room.current?.close();
   }, []);
 
@@ -278,7 +282,30 @@ export default function HostPage({ params }: { params: Promise<{ id: string }> }
   }
 
   // buzz helpers
-  const openBuzz = (key: string) => ({ qKey: qk(key), buzzOpen: true, order: [], locked: [], showAnswer: false });
+  const openBuzz = (key: string) => ({ qKey: qk(key), buzzOpen: true, order: [], locked: [], showAnswer: false, autoNext: false });
+
+  // Auto-advance after a question is resolved (cancelled if the host moves on manually)
+  function cancelAuto() {
+    if (autoRef.current) clearTimeout(autoRef.current);
+    autoRef.current = null;
+    patch({ autoNext: false });
+  }
+  function scheduleAdvance(ms: number) {
+    const s = stRef.current, g = gameRef.current;
+    if (!s || !g || !(g.format === "board" || g.format === "buzzer" || g.format === "wheel")) return;
+    if (autoRef.current) clearTimeout(autoRef.current);
+    const key = s.qKey;
+    patch({ autoNext: true });
+    autoRef.current = setTimeout(() => {
+      autoRef.current = null;
+      const cur = stRef.current, fmt = gameRef.current?.format;
+      if (!cur || cur.qKey !== key || !cur.autoNext) return;
+      if (fmt === "board") boardBack();
+      else if (fmt === "buzzer") buzzGo(cur.i + 1);
+      else if (fmt === "wheel") wheelStart(cur.i + 1);
+    }, ms);
+  }
+
   function markRight(pts: number) {
     const s = stRef.current!;
     const pid = s.order[0];
@@ -286,6 +313,7 @@ export default function HostPage({ params }: { params: Promise<{ id: string }> }
     sfx.correct();
     award(pid, pts);
     patch({ buzzOpen: false, showAnswer: true });
+    scheduleAdvance(3500);
   }
   function markWrong() {
     const s = stRef.current!;
@@ -294,12 +322,22 @@ export default function HostPage({ params }: { params: Promise<{ id: string }> }
     sfx.wrong();
     const lockTeam = s.teamsMode && s.players[pid]?.team != null
       ? Object.values(s.players).filter((p) => p.team === s.players[pid].team).map((p) => p.id) : [pid];
-    patch((x) => ({ order: x.order.filter((p) => !lockTeam.includes(p)), locked: [...x.locked, ...lockTeam] }));
+    const locked = Array.from(new Set([...s.locked, ...lockTeam]));
+    const order = s.order.filter((p) => !lockTeam.includes(p));
+    const allPids = Object.keys(s.players);
+    const everyoneOut = allPids.length > 0 && allPids.every((p) => locked.includes(p));
+    if (everyoneOut && gameRef.current?.format !== "wheel") {
+      // Nobody left to answer → reveal the answer and move on automatically
+      patch({ order, locked, buzzOpen: false, showAnswer: true });
+      scheduleAdvance(4000);
+    } else {
+      patch({ order, locked });
+    }
   }
 
   // board
   function boardPick(c: number, q: number) { sfx.reveal(); patch({ phase: "q", cur: { c, q }, ...openBuzz(`b${c}-${q}`) }); }
-  function boardBack() { patch((s) => ({ phase: "board", used: s.cur ? [...s.used, `${s.cur.c}-${s.cur.q}`] : s.used, cur: null, buzzOpen: false, qKey: qk("board") })); }
+  function boardBack() { patch((s) => ({ phase: "board", used: s.cur ? [...s.used, `${s.cur.c}-${s.cur.q}`] : s.used, cur: null, buzzOpen: false, autoNext: false, qKey: qk("board") })); }
 
   // buzzer
   function buzzGo(i: number) {
@@ -439,6 +477,7 @@ export default function HostPage({ params }: { params: Promise<{ id: string }> }
     if (pid) award(pid, pts);
     sfx.fanfare();
     patch({ wheelSolved: true, buzzOpen: false });
+    scheduleAdvance(4000);
   }
 
   // price is right
@@ -586,8 +625,15 @@ export default function HostPage({ params }: { params: Promise<{ id: string }> }
   }
 
   const players = Object.values(st.players);
+  const inGame = st.phase !== "lobby" && st.phase !== "end";
   const toolbar = (
-    <div className="!fixed top-3 right-3 z-20 flex flex-wrap justify-end gap-2 text-sm">
+    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 sm:px-6 pt-3 pb-2 border-b border-white/10">
+      <div className="text-sm text-cream-200/80 min-w-0">
+        {inGame && (
+          <>Join at <b className="text-gold-400">{siteUrl().replace(/^https?:\/\//, "")}/join</b> · PIN <b className="text-gold-400 font-block tracking-widest">{st.pin}</b></>
+        )}
+      </div>
+    <div className="flex flex-wrap justify-end gap-2 text-sm">
       <button
         className={`btn !px-3 !py-1.5 ${musicOn ? "btn-gold" : "btn-ghost"}`}
         title="Toggle cozy holiday background music"
@@ -638,6 +684,7 @@ export default function HostPage({ params }: { params: Promise<{ id: string }> }
       <button className="btn btn-ghost !px-3 !py-1.5" onClick={resetAll}>New PIN</button>
       <button className="btn btn-ghost !px-3 !py-1.5" onClick={() => document.documentElement.requestFullscreen?.()}>⛶</button>
     </div>
+    </div>
   );
 
   return (
@@ -656,8 +703,11 @@ export default function HostPage({ params }: { params: Promise<{ id: string }> }
           onClose={() => setShowSwitch(false)}
         />
       )}
-      {st.phase !== "lobby" && st.phase !== "end" && (
-        <div className="px-6 pt-3 text-sm text-cream-200/80">Join at <b className="text-gold-400">{siteUrl().replace(/^https?:\/\//, "")}/join</b> · PIN <b className="text-gold-400 font-block tracking-widest">{st.pin}</b></div>
+      {st.autoNext && inGame && (
+        <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-40 flex items-center gap-3 rounded-full bg-black/80 border border-white/20 pl-5 pr-2 py-2 text-sm text-white shadow-xl">
+          <span>⏩ {game.format === "board" ? "Back to the board in a moment…" : "Next round in a moment…"}</span>
+          <button className="rounded-full bg-white/15 hover:bg-white/25 px-3 py-1 text-xs font-bold" onClick={cancelAuto}>Stay here</button>
+        </div>
       )}
       {st.phase === "lobby" && (
         <Lobby st={st} game={game} qr={qr} joinUrl={joinUrl} players={players}
@@ -665,7 +715,7 @@ export default function HostPage({ params }: { params: Promise<{ id: string }> }
       )}
       {st.phase === "end" && <Podium st={st} game={game} onAgain={resetAll} onSwitchGame={() => setShowSwitch(true)} />}
       {st.phase !== "lobby" && st.phase !== "end" && (
-        <div className="flex-1 grid lg:grid-cols-[1fr_18rem] gap-4 p-4 pt-2">
+        <div className="flex-1 grid lg:grid-cols-[1fr_18rem] gap-4 p-4 pt-4">
           <div className="min-w-0">
             {game.format === "mc" && <McStage st={st} data={game.data as McData} players={players} onReveal={mcReveal} onNext={() => st.phase === "reveal" ? patch({ phase: "scores" }) : mcStart(st.i + 1)} />}
             {game.format === "board" && <BoardStage st={st} data={game.data as BoardData} onPick={boardPick} onBack={boardBack} onRight={markRight} onWrong={markWrong}
