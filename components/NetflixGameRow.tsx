@@ -33,12 +33,12 @@ const GAMES: GameCard[] = [
     meta: ["Unique 5×5 Cards", "2–100+ Players", "All Ages", "Phone + TV"],
     desc: "Every guest automatically receives a unique 5×5 Christmas Bingo card on their phone. Draw holiday tiles on the big screen — first 5-in-a-row taps CALL BINGO with instant verification.",
     preview: (
-      <div className="space-y-2">
-        <div className="grid grid-cols-5 gap-1">
+      <div className="space-y-1.5">
+        <div className="grid grid-cols-5 gap-1 max-w-[175px] mx-auto">
           {["🎅","🎄","⛄","🍪","🎁","🧦","🦌","⭐","❄️","🔔","🕯️","🧣","⭐","☕","🧝","🐧","🔥","🎀","🧥","🚂","👼","🌿","🎻","✨","🍬"].map((em, i) => (
             <div
               key={i}
-              className={`aspect-square rounded-md grid place-items-center text-xs ${
+              className={`h-6 sm:h-7 rounded grid place-items-center text-[11px] leading-none ${
                 [0, 6, 12, 18, 24].includes(i)
                   ? "bg-gold-400 text-ink ring-1 ring-white font-bold"
                   : "bg-cream-50 text-pine-900"
@@ -48,7 +48,7 @@ const GAMES: GameCard[] = [
             </div>
           ))}
         </div>
-        <div className="rounded-lg bg-gold-400 text-ink text-center py-1 text-[11px] font-extrabold">
+        <div className="rounded-lg bg-gold-400 text-ink text-center py-1 text-[10px] font-extrabold max-w-[175px] mx-auto">
           CALL BINGO!
         </div>
       </div>
@@ -63,14 +63,16 @@ const GAMES: GameCard[] = [
     meta: ["5×5 Category Grid", "Teams or Solo", "Final Wager", "Phone Buzzers"],
     desc: "Classic 5×5 holiday quiz board with categories from 100 to 500 points. Teams pick tiles on TV, slam their phone buzzers to answer, and risk points in Final Wager.",
     preview: (
-      <div className="grid grid-cols-4 gap-1.5 text-center">
+      <div className="grid grid-cols-4 gap-1 text-center">
         {["MOVIES", "SONGS", "SANTA", "FOOD"].map((c) => (
-          <div key={c} className="bg-cran-600 text-white text-[9px] font-extrabold py-1 rounded">{c}</div>
+          <div key={c} className="bg-cran-600 text-white text-[8px] sm:text-[9px] font-extrabold py-1 px-0.5 rounded truncate">
+            {c}
+          </div>
         ))}
         {[100,100,100,100,200,200,200,200,300,300,300,300].map((v, i) => (
           <div
             key={i}
-            className={`py-2 rounded font-block text-xs ${
+            className={`py-1.5 sm:py-2 rounded font-block text-[11px] sm:text-xs ${
               i === 5 ? "bg-gold-400 text-ink" : "bg-white/15 text-cream-50"
             }`}
           >
@@ -160,20 +162,22 @@ const GAMES: GameCard[] = [
     desc: "Spin the Christmas wheel for up to 1,000 points, call letters to reveal the hidden holiday phrase on the big screen, and hit your phone buzzer to solve.",
     preview: (
       <div className="space-y-3 text-center">
-        <div className="flex justify-center gap-1 flex-wrap">
-          {"JINGLE BELLS".split("").map((ch, i) => (
-            <span
-              key={i}
-              className={`w-5 h-7 rounded grid place-items-center font-block text-xs ${
-                ch === " "
-                  ? "w-2"
-                  : ["J", "N", "G", "L", "E", "B", "S"].includes(ch)
-                  ? "bg-cream-50 text-pine-900"
-                  : "bg-white/20 text-transparent"
-              }`}
-            >
-              {ch}
-            </span>
+        <div className="flex justify-center gap-x-3 gap-y-1.5 flex-wrap">
+          {["JINGLE", "BELLS"].map((word) => (
+            <div key={word} className="flex gap-1">
+              {word.split("").map((ch, i) => (
+                <span
+                  key={i}
+                  className={`w-5 h-7 rounded grid place-items-center font-block text-xs ${
+                    ["J", "N", "G", "L", "E", "B", "S"].includes(ch)
+                      ? "bg-cream-50 text-pine-900"
+                      : "bg-white/20 text-transparent"
+                  }`}
+                >
+                  {ch}
+                </span>
+              ))}
+            </div>
           ))}
         </div>
         <span className="inline-block bg-gold-400 text-ink font-block text-xs px-4 py-1 rounded-full">
@@ -289,8 +293,8 @@ export function NetflixGameRow() {
             Click any game to preview
           </span>
         </div>
-        <div className="flex items-center gap-2">
-          <span className="text-xs font-bold text-cream-200/65 tabular-nums mr-1">
+        <div className="flex items-center gap-2 shrink-0">
+          <span className="text-xs font-bold text-cream-200/65 tabular-nums whitespace-nowrap mr-1">
             {String(activeIdx + 1).padStart(2, "0")} / {String(GAMES.length).padStart(2, "0")}
           </span>
           <button

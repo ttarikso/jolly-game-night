@@ -149,7 +149,17 @@ export default function HostPage({ params }: { params: Promise<{ id: string }> }
         const name = String(m.name || "Player").slice(0, 24);
         const prev = s.players[m.pid];
         const avatar = String(m.avatar || prev?.avatar || "santa");
-        const team = s.teamsMode ? Math.min(Math.max(0, Number(m.team ?? prev?.team ?? 0)), s.teams.length - 1) : null;
+        let team: number | null = null;
+        if (s.teamsMode) {
+          const wanted = m.team ?? prev?.team;
+          if (wanted != null) {
+            team = Math.min(Math.max(0, Number(wanted)), s.teams.length - 1);
+          } else {
+            // no team picked (e.g. host switched into a team game) → balance into the smallest team
+            const sizes = s.teams.map((_, i) => Object.values(s.players).filter((p) => p.team === i).length);
+            team = sizes.indexOf(Math.min(...sizes));
+          }
+        }
         if (!prev) sfx.join();
         return { ...s, players: { ...s.players, [m.pid]: { id: m.pid, name, avatar, team, score: prev?.score ?? 0 } } };
       }

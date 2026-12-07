@@ -75,6 +75,18 @@ export const MOST_LIKELY_BANK: MostLikelyPrompt[] = [
   { text: "Who is most likely to accidentally spoil a surprise gift?" },
   { text: "Who is most likely to be first awake on Christmas morning?" },
   { text: "Who is most likely to take 100 photos in front of the Christmas tree?" },
+  { text: "Who is most likely to get caught shaking presents to guess what's inside?" },
+  { text: "Who is most likely to blast Mariah Carey on November 1st?" },
+  { text: "Who is most likely to bring the funniest White Elephant gift?" },
+  { text: "Who is most likely to give everyone gift cards because they ran out of time?" },
+  { text: "Who is most likely to lose at 'Whamageddon' on December 1st?" },
+  { text: "Who is most likely to decorate their house so bright you can see it from space?" },
+  { text: "Who is most likely to accidentally knock over the Christmas tree?" },
+  { text: "Who is most likely to eat dessert before Christmas dinner?" },
+  { text: "Who is most likely to insist 'Die Hard' is the best Christmas movie?" },
+  { text: "Who is most likely to still have wrapping paper on their floor in January?" },
+  { text: "Who is most likely to secretly steal the best gift in White Elephant?" },
+  { text: "Who is most likely to dress their pet in a full Santa outfit?" },
 ];
 
 export const IMPOSTOR_BANK: ImpostorWord[] = [
@@ -102,6 +114,18 @@ export const IMPOSTOR_BANK: ImpostorWord[] = [
   { word: "Christmas Caroling", category: "Tradition" },
   { word: "North Pole Workshop", category: "North Pole" },
   { word: "Ice Skating", category: "Winter Activity" },
+  { word: "Buddy the Elf", category: "Christmas Character" },
+  { word: "Mariah Carey", category: "Christmas Music" },
+  { word: "Starbucks Red Cup", category: "Holiday Drink" },
+  { word: "Die Hard", category: "Christmas Movie" },
+  { word: "Snowman", category: "Winter Icon" },
+  { word: "White Elephant", category: "Party Tradition" },
+  { word: "Sleigh Ride", category: "Winter Activity" },
+  { word: "Christmas Tree", category: "Decoration" },
+  { word: "Peppermint Mocha", category: "Holiday Drink" },
+  { word: "Mulled Wine", category: "Holiday Drink" },
+  { word: "Matching Pajamas", category: "Clothing" },
+  { word: "Snow Globe", category: "Decoration" },
 ];
 
 export const WHEEL_BANK: WheelPuzzle[] = [
@@ -125,6 +149,16 @@ export const WHEEL_BANK: WheelPuzzle[] = [
   { phrase: "A CHRISTMAS CAROL", category: "Holiday Story" },
   { phrase: "SANTA CLAUS IS COMING TO TOWN", category: "Classic Song" },
   { phrase: "MERRY CHRISTMAS AND HAPPY NEW YEAR", category: "Holiday Greeting" },
+  { phrase: "LAST CHRISTMAS I GAVE YOU MY HEART", category: "Pop Song" },
+  { phrase: "KEEP THE CHANGE YA FILTHY ANIMAL", category: "Movie Quote" },
+  { phrase: "HOW THE GRINCH STOLE CHRISTMAS", category: "Christmas Movie" },
+  { phrase: "FROSTY THE SNOWMAN", category: "Christmas Character" },
+  { phrase: "FELIZ NAVIDAD", category: "Holiday Song" },
+  { phrase: "WHITE ELEPHANT GIFT EXCHANGE", category: "Party Game" },
+  { phrase: "ELF ON THE SHELF", category: "Holiday Tradition" },
+  { phrase: "PEPPERMINT HOT CHOCOLATE", category: "Cozy Drink" },
+  { phrase: "WALKING IN A WINTER WONDERLAND", category: "Song Lyric" },
+  { phrase: "THE NIGHTMARE BEFORE CHRISTMAS", category: "Christmas Movie" },
 ];
 
 export const PRICE_BANK: PriceItem[] = [
@@ -148,6 +182,14 @@ export const PRICE_BANK: PriceItem[] = [
   { emoji: "🔔", name: "Hand-Painted Glass Ornament Set (24-Piece)", price: 42, hint: "Vintage shatterproof keepsake box" },
   { emoji: "🧣", name: "100% Cashmere Tartan Plaid Winter Scarf", price: 110, hint: "Soft Scottish woven holiday scarf" },
   { emoji: "🥂", name: "Crystal Snowflake Champagne Flutes (Set of 4)", price: 58, hint: "Etched festive toast glasses" },
+  { emoji: "🎮", name: "Nintendo Switch OLED Console", price: 349, hint: "7-inch OLED screen handheld console" },
+  { emoji: "🎧", name: "Apple AirPods Pro (2nd Gen)", price: 249, hint: "Active noise cancellation earbuds" },
+  { emoji: "☕", name: "Nespresso Vertuo Coffee & Espresso Machine", price: 179, hint: "One-touch holiday lattes at home" },
+  { emoji: "🧸", name: "Giant 20-Inch Holiday Squishmallow Plush", price: 38, hint: "Ultra-soft collectible winter plush" },
+  { emoji: "🧱", name: "LEGO Home Alone McCallister House (3,955 pcs)", price: 299, hint: "Iconic collector movie build set" },
+  { emoji: "🥤", name: "Stanley Quencher 40oz Holiday Red Tumbler", price: 45, hint: "Insulated stainless steel straw cup" },
+  { emoji: "📸", name: "Fujifilm Instax Mini 12 Instant Camera Bundle", price: 89, hint: "Instant party prints + film pack" },
+  { emoji: "🕯️", name: "Jo Malone Pine & Eucalyptus Luxury Candle", price: 78, hint: "Designer festive home fragrance" },
 ];
 
 function shuffle<T>(arr: T[]): T[] {

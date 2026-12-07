@@ -1,5 +1,11 @@
 import type { Format, McQuestion, BuzzerQuestion, BoardCategory, TopRound, GameData } from "./types";
 import { generateNewFormatData } from "./new-games-data";
+import {
+  EXTRA_MC_BANK,
+  EXTRA_BUZZER_BANK,
+  EXTRA_BOARD_CATEGORIES,
+  EXTRA_TOP_ROUNDS,
+} from "./extra-banks";
 
 export interface GenTopic {
   id: string;
@@ -856,13 +862,14 @@ function shuffle<T>(arr: T[]): T[] {
 
 export function generateMcQuestions(topic: string, count: number, existingQuestions: string[] = []): McQuestion[] {
   const seen = new Set(existingQuestions.map((q) => q.trim().toLowerCase()));
+  const allMc = [...MC_BANK, ...EXTRA_MC_BANK];
   const pool =
     topic === "mix"
-      ? MC_BANK.filter((x) => x.topic !== "truefalse" && x.topic !== "would_you_rather")
-      : MC_BANK.filter((x) => x.topic === topic);
+      ? allMc.filter((x) => x.topic !== "truefalse" && x.topic !== "would_you_rather")
+      : allMc.filter((x) => x.topic === topic);
   const fresh = pool.filter((x) => !seen.has(x.q.trim().toLowerCase()));
-  const source = fresh.length >= count ? fresh : [...fresh, ...pool.filter((x) => seen.has(x.q.trim().toLowerCase()))];
-  return shuffle(source).slice(0, count).map((raw) => {
+  const picked = uniquePick(fresh, pool, count, (x) => x.q);
+  return picked.map((raw) => {
     const opts = raw.topic === "truefalse" ? ["TRUE", "FALSE"] : shuffle([raw.right, ...raw.wrongs]);
     return {
       q: raw.q,
@@ -876,10 +883,11 @@ export function generateMcQuestions(topic: string, count: number, existingQuesti
 
 export function generateBuzzerQuestions(topic: string, count: number, existingQuestions: string[] = []): BuzzerQuestion[] {
   const seen = new Set(existingQuestions.map((q) => q.trim().toLowerCase()));
-  const pool = topic === "mix" ? BUZZER_BANK : BUZZER_BANK.filter((x) => x.topic === topic);
+  const allBuzz = [...BUZZER_BANK, ...EXTRA_BUZZER_BANK];
+  const pool = topic === "mix" ? allBuzz : allBuzz.filter((x) => x.topic === topic);
   const fresh = pool.filter((x) => !seen.has(x.q.trim().toLowerCase()));
-  const source = fresh.length >= count ? fresh : [...fresh, ...pool.filter((x) => seen.has(x.q.trim().toLowerCase()))];
-  return shuffle(source).slice(0, count).map((raw) => ({
+  const picked = uniquePick(fresh, pool, count, (x) => x.q);
+  return picked.map((raw) => ({
     q: raw.q,
     a: raw.a,
     hint: raw.hint || "",
@@ -903,17 +911,19 @@ function uniquePick<T>(primary: T[], fallback: T[], count: number, keyOf: (x: T)
 
 export function generateBoardCategories(topic: string, count: number, existingNames: string[] = []): BoardCategory[] {
   const seen = new Set(existingNames.map((n) => n.trim().toLowerCase()));
-  const pool = topic === "mix" ? BOARD_CATEGORY_BANK : BOARD_CATEGORY_BANK.filter((x) => x.topic === topic || x.topic === "mix");
+  const allBoard = [...BOARD_CATEGORY_BANK, ...EXTRA_BOARD_CATEGORIES];
+  const pool = topic === "mix" ? allBoard : allBoard.filter((x) => x.topic === topic || x.topic === "mix");
   const fresh = pool.filter((x) => !seen.has(x.cat.name.trim().toLowerCase()));
-  const backup = BOARD_CATEGORY_BANK.filter((x) => !seen.has(x.cat.name.trim().toLowerCase()));
+  const backup = allBoard.filter((x) => !seen.has(x.cat.name.trim().toLowerCase()));
   return uniquePick(fresh, backup, count, (x) => x.cat.name).map((x) => structuredClone(x.cat));
 }
 
 export function generateTopRounds(topic: string, count: number, existingQuestions: string[] = []): TopRound[] {
   const seen = new Set(existingQuestions.map((q) => q.trim().toLowerCase()));
-  const pool = topic === "mix" ? TOP_ROUNDS_BANK : TOP_ROUNDS_BANK.filter((x) => x.topic === topic || x.topic === "feud_family");
+  const allTop = [...TOP_ROUNDS_BANK, ...EXTRA_TOP_ROUNDS];
+  const pool = topic === "mix" ? allTop : allTop.filter((x) => x.topic === topic || x.topic === "feud_family");
   const fresh = pool.filter((x) => !seen.has(x.round.q.trim().toLowerCase()));
-  const backup = TOP_ROUNDS_BANK.filter((x) => !seen.has(x.round.q.trim().toLowerCase()));
+  const backup = allTop.filter((x) => !seen.has(x.round.q.trim().toLowerCase()));
   return uniquePick(fresh, backup, count, (x) => x.round.q).map((x) => structuredClone(x.round));
 }
 

@@ -53,11 +53,13 @@ export function PlayerApp({ pin }: { pin: string }) {
         setTeamChosen(saved.team != null);
       }
     } catch {}
-    fetch(`/api/rooms/${pin}`).then(async (r) => {
-      const d = await r.json();
-      if (!r.ok) setErr(d.error);
-      else setMeta(d);
-    });
+    fetch(`/api/rooms/${pin}`)
+      .then(async (r) => {
+        const d = await r.json();
+        if (!r.ok) setErr(d.error);
+        else setMeta(d);
+      })
+      .catch(() => setErr("Connection problem. Check your internet and try again."));
   }, [pin]);
 
   function join(e?: React.FormEvent) {
@@ -100,15 +102,17 @@ export function PlayerApp({ pin }: { pin: string }) {
     if (!joined) return;
     const iv = setInterval(() => {
       const known = state?.players.some((p) => p.id === pid.current);
-      if (meta?.teams && !teamChosen) return;
-      if (!known)
-        room.current?.send({
-          type: "join",
-          pid: pid.current,
-          name: name.trim(),
-          avatar,
-          team: meta?.teams ? team : null,
-        });
+      if (known) return;
+      // live teamsMode wins over the room's original game (host may have switched games)
+      const teamsOn = state ? state.teamsMode : !!meta?.teams;
+      if (teamsOn && !teamChosen) return;
+      room.current?.send({
+        type: "join",
+        pid: pid.current,
+        name: name.trim(),
+        avatar,
+        team: teamsOn ? team : null,
+      });
     }, 2500);
     return () => clearInterval(iv);
   }, [joined, state, name, avatar, team, meta, teamChosen]);
@@ -212,8 +216,9 @@ export function PlayerApp({ pin }: { pin: string }) {
   }
 
   const me = state?.players.find((p) => p.id === pid.current);
-  // team choice appears once we know the host's team names
-  if (meta.teams && !teamChosen && state && state.teams.length) {
+  const teamsOn = state ? state.teamsMode : meta.teams;
+  // team choice appears once we know the host's team names (only for players the host doesn't have yet)
+  if (teamsOn && !teamChosen && !me && state && state.teams.length) {
     return (
       <Stage theme={meta.theme} className="grid place-items-center p-6">
         <div className="w-full max-w-sm text-center">

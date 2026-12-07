@@ -210,8 +210,8 @@ function DemoContent() {
         </div>
 
         {/* TOP GAME TAB BAR */}
-        <div className="rounded-2xl bg-black/30 border border-white/15 p-1.5 mb-6 backdrop-blur-md">
-          <div className="flex items-center gap-1.5 overflow-x-auto [scrollbar-width:none]">
+        <div className="rounded-2xl bg-black/35 border border-white/15 p-1.5 mb-6">
+          <div className="flex items-center gap-1.5 overflow-x-auto lg:flex-wrap lg:overflow-visible [scrollbar-width:none]">
             {DEMO_TABS.map((t) => {
               const active = mode === t.id;
               return (
@@ -269,12 +269,12 @@ function DemoContent() {
                 <button
                   key={t.id}
                   onClick={() => setGenTopic(t.id)}
-                  className={`flex items-center gap-2 p-2.5 rounded-xl border-2 text-left text-xs font-bold transition ${
+                  className={`flex items-center gap-2 p-2.5 rounded-xl border-2 text-left text-xs font-bold leading-snug transition ${
                     genTopic === t.id ? "border-cran-600 bg-cran-600 text-white" : "border-cream-200 bg-cream-50 text-ink"
                   }`}
                 >
-                  <span className="text-lg">{t.emoji}</span>
-                  <span className="truncate">{t.label}</span>
+                  <span className="text-lg shrink-0">{t.emoji}</span>
+                  <span className="line-clamp-2">{t.label}</span>
                 </button>
               ))}
             </div>
@@ -286,7 +286,7 @@ function DemoContent() {
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-2.5">
                     {q.options.map((opt, idx) => (
                       <div key={idx} className={`rounded-xl px-3 py-1.5 text-xs font-bold flex items-center gap-1.5 ${idx === q.correct ? "bg-cran-600 ring-1 ring-white" : "bg-white/10 text-white/80"}`}>
-                        <span className="truncate">{opt}</span>
+                        <span className="leading-tight">{opt}</span>
                         {idx === q.correct && <RiCheckLine className="size-3.5 ml-auto shrink-0" />}
                       </div>
                     ))}
@@ -438,7 +438,7 @@ function DemoContent() {
                       </span>
                     </div>
                     <div className="flex flex-wrap justify-center gap-1">
-                      {"AEIOUSTNRGWHIY".split("").map((l) => (
+                      {"AEIOUSTNRGWHLY".split("").map((l) => (
                         <button
                           key={l}
                           disabled={wheelGuessed.includes(l)}
@@ -448,7 +448,7 @@ function DemoContent() {
                             else sfx.wrong();
                             setWheelGuessed([...wheelGuessed, l]);
                           }}
-                          className={`w-8 h-8 rounded-lg font-block text-sm ${wheelGuessed.includes(l) ? "bg-black/30 text-white/25" : "bg-cream-100 text-pine-900 hover:bg-gold-400"}`}
+                          className={`w-8 h-8 rounded-lg font-block text-sm transition ${wheelGuessed.includes(l) ? "bg-white/10 text-white/45 line-through" : "bg-cream-100 text-pine-900 hover:bg-gold-400"}`}
                         >
                           {l}
                         </button>

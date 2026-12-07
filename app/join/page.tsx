@@ -1,9 +1,9 @@
 "use client";
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { RiArrowRightLine, RiGamepadLine } from "@remixicon/react";
 import { Logo, Stage } from "@/components/ui";
-import { Button } from "@/components/base/buttons/button";
 
 export default function Join() {
   const r = useRouter();
@@ -16,21 +16,28 @@ export default function Join() {
     const p = pin.replace(/\D/g, "");
     if (!p) return;
     setBusy(true);
-    const res = await fetch(`/api/rooms/${p}`);
-    setBusy(false);
-    if (!res.ok) {
-      setErr((await res.json()).error || "No game with that PIN.");
-      return;
+    try {
+      const res = await fetch(`/api/rooms/${p}`);
+      setBusy(false);
+      if (!res.ok) {
+        setErr((await res.json()).error || "No game with that PIN.");
+        return;
+      }
+      r.push(`/j/${p}`);
+    } catch {
+      setBusy(false);
+      setErr("Connection error. Please try again.");
     }
-    r.push(`/j/${p}`);
   }
 
   return (
     <Stage className="grid place-items-center p-6">
       <form onSubmit={go} className="w-full max-w-sm text-center">
-        <Logo size="md" />
+        <Link href="/" className="inline-block">
+          <Logo size="md" />
+        </Link>
         <div className="card p-6 mt-8 space-y-4">
-          <div className="inline-flex items-center gap-1.5 text-caption-1-semibold uppercase tracking-wider text-pine-700">
+          <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-pine-700">
             <RiGamepadLine className="size-4" /> Enter 6-Digit Game PIN
           </div>
           <input
@@ -47,20 +54,24 @@ export default function Join() {
             aria-label="Game PIN"
           />
           {err && (
-            <p className="text-cran-600 text-body-medium" role="alert">
+            <p className="text-cran-600 text-sm font-semibold" role="alert">
               {err}
             </p>
           )}
-          <Button
+          <button
             type="submit"
-            variant="primary"
-            trailingIcon={RiArrowRightLine}
             disabled={busy || !pin.trim()}
-            className="w-full h-11 !text-base"
+            className="btn btn-gold w-full h-11 text-base"
           >
             {busy ? "Joining…" : "Enter Game Lobby"}
-          </Button>
+            {!busy && <RiArrowRightLine className="size-4" />}
+          </button>
         </div>
+        <p className="mt-5 text-sm text-cream-200/75">
+          <Link href="/" className="underline hover:text-gold-300 transition">
+            ← Back to Home
+          </Link>
+        </p>
       </form>
     </Stage>
   );

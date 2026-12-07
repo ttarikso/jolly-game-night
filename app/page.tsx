@@ -40,27 +40,27 @@ export default function Home() {
             </Link>
             <Link
               href="/demo"
-              className="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold text-cream-100/80 hover:text-white hover:bg-white/10 transition"
+              className="px-2.5 sm:px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold text-cream-100/80 hover:text-white hover:bg-white/10 transition whitespace-nowrap"
             >
-              Live Demo
+              Demo
             </Link>
             <Link
               href="/join"
-              className="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold text-cream-100/80 hover:text-white hover:bg-white/10 transition"
+              className="px-2.5 sm:px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold text-cream-100/80 hover:text-white hover:bg-white/10 transition whitespace-nowrap"
             >
-              Join PIN
+              Join
             </Link>
             <Link
               href="/redeem"
-              className="hidden sm:inline-flex px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold text-cream-100/80 hover:text-white hover:bg-white/10 transition"
+              className="hidden sm:inline-flex px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold text-cream-100/80 hover:text-white hover:bg-white/10 transition whitespace-nowrap"
             >
               Activate
             </Link>
             <Link
               href="/dashboard"
-              className="btn btn-gold text-xs sm:text-sm !px-4 !py-1.5 shadow-sm"
+              className="btn btn-gold text-xs sm:text-sm !px-3.5 sm:!px-4 !py-1.5 shadow-sm whitespace-nowrap"
             >
-              My Studio
+              Studio
             </Link>
           </>
         }
