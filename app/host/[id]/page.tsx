@@ -2,7 +2,8 @@
 import { use, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import QRCode from "qrcode";
-import { Logo, Stage } from "@/components/ui";
+import { Logo, Stage, LangSwitch } from "@/components/ui";
+import { t, useLang, type Lang } from "@/lib/i18n";
 import { api, openRoom, Room, siteUrl } from "@/lib/realtime";
 import { sfx, setMuted, startMusic, stopMusic } from "@/lib/sound";
 import { AvatarBadge } from "@/lib/avatars";
@@ -89,6 +90,10 @@ const fresh = (pin: string, game: Game): HostState => ({
 
 export default function HostPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
+  const [lang] = useLang();
+  const tr = t(lang);
+  const langRef = useRef<Lang>(lang);
+  langRef.current = lang;
   const [game, setGame] = useState<Game | null>(null);
   const [err, setErr] = useState("");
   const [st, setSt] = useState<HostState | null>(null);
@@ -210,7 +215,7 @@ export default function HostPage({ params }: { params: Promise<{ id: string }> }
   }
 
   // broadcast public state (coalesced) + persist
-  const pub = useMemo<PublicState | null>(() => (st && game ? toPublic(st, game) : null), [st, game]);
+  const pub = useMemo<PublicState | null>(() => (st && game ? toPublic(st, game, lang) : null), [st, game, lang]);
   useEffect(() => {
     if (!pub || !st) return;
     const t = setTimeout(() => {
@@ -223,7 +228,7 @@ export default function HostPage({ params }: { params: Promise<{ id: string }> }
   useEffect(() => {
     const iv = setInterval(() => {
       const s = stRef.current, g = gameRef.current;
-      if (s && g) room.current?.send({ type: "state", state: { ...toPublic(s, g), mc: s.phase === "q" && g.format === "mc" ? { ...toPublic(s, g).mc!, remainingMs: remaining(s, g) } : toPublic(s, g).mc } });
+      if (s && g) room.current?.send({ type: "state", state: { ...toPublic(s, g, langRef.current), mc: s.phase === "q" && g.format === "mc" ? { ...toPublic(s, g, langRef.current).mc!, remainingMs: remaining(s, g) } : toPublic(s, g, langRef.current).mc } });
     }, 20000);
     return () => clearInterval(iv);
   }, []);
@@ -625,9 +630,9 @@ export default function HostPage({ params }: { params: Promise<{ id: string }> }
         <div className="text-center max-w-xl">
           <Logo size="md" />
           <h1 className="font-display text-5xl mt-8">{game.title}</h1>
-          <p className="mt-4 text-cream-200/80">Put this window on the big screen (or share it on Zoom / Teams). Players will join with their phones.</p>
-          <button className="btn btn-gold text-xl px-8 py-4 mt-8" onClick={openLobby}>Open the lobby</button>
-          <p className="mt-6"><Link href={`/edit/${id}`} className="underline text-cream-200/80">Edit questions first</Link></p>
+          <p className="mt-4 text-cream-200/80">{tr.hostIntro}</p>
+          <button className="btn btn-gold text-xl px-8 py-4 mt-8" onClick={openLobby}>{tr.openLobby}</button>
+          <p className="mt-6"><Link href={`/edit/${id}`} className="underline text-cream-200/80">{tr.editFirst}</Link></p>
         </div>
       </Stage>
     );
@@ -642,7 +647,8 @@ export default function HostPage({ params }: { params: Promise<{ id: string }> }
           <>Join at <b className="text-gold-400">{siteUrl().replace(/^https?:\/\//, "")}/join</b> · PIN <b className="text-gold-400 font-block tracking-widest">{st.pin}</b></>
         )}
       </div>
-    <div className="flex flex-wrap justify-end gap-2 text-sm">
+    <div className="flex flex-wrap justify-end items-center gap-2 text-sm">
+      <LangSwitch compact />
       <button
         className={`btn !px-3 !py-1.5 ${musicOn ? "btn-gold" : "btn-ghost"}`}
         title="Toggle cozy holiday background music"
@@ -661,21 +667,21 @@ export default function HostPage({ params }: { params: Promise<{ id: string }> }
           }
         }}
       >
-        {musicOn ? "🎵 Music On" : "🎵 Music"}
+        {musicOn ? tr.musicOn : tr.music}
       </button>
       <button
         className="btn btn-ghost !px-3 !py-1.5"
-        title="Host with Your Phone (Host-only remote)"
+        title={tr.hostWithPhone}
         onClick={() => setModal((m) => (m === "remote" ? null : "remote"))}
       >
-        📱 Host with Your Phone
+        {tr.hostWithPhone}
       </button>
       <button
         className="btn btn-ghost !px-3 !py-1.5"
-        title="Switch to another game on this same PIN"
+        title={tr.switchGame}
         onClick={() => setModal((m) => (m === "switch" ? null : "switch"))}
       >
-        🎮 Switch
+        {tr.switchGame}
       </button>
       <button
         className="btn btn-ghost !px-3 !py-1.5"
@@ -689,8 +695,8 @@ export default function HostPage({ params }: { params: Promise<{ id: string }> }
       >
         {muted ? "🔇" : "🔊"}
       </button>
-      {st.phase !== "lobby" && st.phase !== "end" && <button className="btn btn-ghost !px-3 !py-1.5" onClick={endGame}>Finish</button>}
-      <button className="btn btn-ghost !px-3 !py-1.5" onClick={resetAll}>New PIN</button>
+      {st.phase !== "lobby" && st.phase !== "end" && <button className="btn btn-ghost !px-3 !py-1.5" onClick={endGame}>{tr.finish}</button>}
+      <button className="btn btn-ghost !px-3 !py-1.5" onClick={resetAll}>{tr.newPin}</button>
       <button className="btn btn-ghost !px-3 !py-1.5" onClick={() => document.documentElement.requestFullscreen?.()}>⛶</button>
     </div>
     </div>
@@ -759,9 +765,9 @@ function remaining(st: HostState, game: Game) {
   return Math.max(0, st.startedAt + (q?.time || 20) * 1000 - Date.now());
 }
 
-function toPublic(st: HostState, game: Game): PublicState {
+function toPublic(st: HostState, game: Game, lang: Lang = "en"): PublicState {
   const base: PublicState = {
-    v: 1, title: game.title, format: game.format, theme: game.theme, teamsMode: st.teamsMode, teams: st.teams,
+    v: 1, lang, title: game.title, format: game.format, theme: game.theme, teamsMode: st.teamsMode, teams: st.teams,
     players: Object.values(st.players), phase: st.phase, qKey: st.qKey, label: "",
   };
   if (game.format === "mc" && (st.phase === "q" || st.phase === "reveal" || st.phase === "scores")) {
@@ -849,16 +855,18 @@ function toPublic(st: HostState, game: Game): PublicState {
 function Lobby({ st, game, qr, joinUrl, players, onTeams, onStart }: {
   st: HostState; game: Game; qr: string; joinUrl: string; players: PPlayer[]; onTeams: (t: PTeam[]) => void; onStart: () => void;
 }) {
+  const [lang] = useLang();
+  const tr = t(lang);
   const host = joinUrl.replace(/^https?:\/\//, "").replace(/\/j\/\d+$/, "");
   return (
     <div className="flex-1 grid lg:grid-cols-[auto_1fr] gap-8 p-8 items-start max-w-7xl mx-auto w-full">
       <div className="card p-6 text-center w-full lg:w-[25rem]">
-        <p className="label">Join on your phone</p>
+        <p className="label">{tr.joinOnPhone}</p>
         <p className="font-serif text-2xl mt-1">{host}/join</p>
-        <p className="label mt-4">Game PIN</p>
+        <p className="label mt-4">{tr.gamePin}</p>
         <p className="font-block text-7xl tracking-widest text-cran-600" data-testid="pin">{st.pin}</p>
         {qr && <img src={qr} alt="QR code to join" className="mx-auto mt-4 w-52 h-52 rounded-xl" />}
-        <p className="text-sm text-ink/60 mt-2">or scan the code</p>
+        <p className="text-sm text-ink/60 mt-2">{tr.orScanCode}</p>
       </div>
       <div>
         <h1 className="font-display text-5xl">{game.title}</h1>
@@ -872,7 +880,7 @@ function Lobby({ st, game, qr, joinUrl, players, onTeams, onStart }: {
             {st.teams.length > 2 && <button className="btn btn-ghost" onClick={() => onTeams(st.teams.slice(0, -1))}>− team</button>}
           </div>
         )}
-        <p className="mt-6 text-cream-200/80"><b className="text-gold-400 text-2xl font-block">{players.length}</b> player{players.length === 1 ? "" : "s"} joined</p>
+        <p className="mt-6 text-cream-200/80"><b className="text-gold-400 text-2xl font-block">{players.length}</b> {tr.playersJoined}</p>
         <div className="mt-4 flex flex-wrap gap-3 min-h-20">
           {players.map((p) => (
             <span key={p.id} className="pop inline-flex items-center gap-3 rounded-2xl bg-white/12 border border-white/20 pl-2 pr-5 py-2 font-semibold text-lg shadow-md backdrop-blur-sm">
@@ -884,7 +892,7 @@ function Lobby({ st, game, qr, joinUrl, players, onTeams, onStart }: {
             </span>
           ))}
         </div>
-        <button className="btn btn-gold text-xl px-10 py-4 mt-8" onClick={onStart} data-testid="start">Start the game ▶</button>
+        <button className="btn btn-gold text-xl px-10 py-4 mt-8" onClick={onStart} data-testid="start">{tr.startGame}</button>
         <p className="text-sm text-cream-200/60 mt-3">{game.format === "mc" ? "Players can still join after you start." : "No phones? You can also keep score by hand with the + / − buttons."}</p>
       </div>
     </div>

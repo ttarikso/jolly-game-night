@@ -5,6 +5,7 @@ import QRCode from "qrcode";
 import { api } from "@/lib/realtime";
 import { TEMPLATES } from "@/lib/templates";
 import { FORMAT_INFO, Format, Game } from "@/lib/types";
+import { t, useLang } from "@/lib/i18n";
 
 function ModalOverlay({ onClose, children }: { onClose: () => void; children: React.ReactNode }) {
   const [mounted, setMounted] = useState(false);
@@ -45,6 +46,8 @@ export function RemoteModal({
   url: string;
   onClose: () => void;
 }) {
+  const [lang] = useLang();
+  const tr = t(lang);
   const [qr, setQr] = useState("");
   const [copied, setCopied] = useState(false);
 
@@ -62,7 +65,7 @@ export function RemoteModal({
     <ModalOverlay onClose={onClose}>
       <div className="card p-6 max-w-sm w-full text-center space-y-4 shadow-2xl" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between">
-          <span className="label !text-cran-600">📱 Host with Your Phone</span>
+          <span className="label !text-cran-600">{tr.hostWithPhone}</span>
           <button
             type="button"
             aria-label="Close"
@@ -72,12 +75,12 @@ export function RemoteModal({
             ✕
           </button>
         </div>
-        <h3 className="font-display text-2xl text-pine-900">Host-Only Phone Remote</h3>
+        <h3 className="font-display text-2xl text-pine-900">{tr.hostOnlyTitle}</h3>
         <div className="rounded-xl bg-cran-600/10 border border-cran-600/30 px-3.5 py-2.5 text-xs text-cran-700 font-semibold leading-relaxed">
-          ⚠️ <b>For the Host ONLY!</b> Only the host should scan this private QR code. Players should join with the 6-digit Game PIN, not this code.
+          ⚠️ {tr.hostOnlyWarn}
         </div>
         <p className="text-xs text-ink/70">
-          Control Next, Reveal, Strike, and Bingo Draw right from your own phone on the couch.
+          {tr.hostOnlySub}
         </p>
         {qr && <img src={qr} alt="Host-only remote QR" className="mx-auto w-52 h-52 rounded-xl border border-cream-200" />}
         <button
@@ -89,7 +92,7 @@ export function RemoteModal({
             setTimeout(() => setCopied(false), 1800);
           }}
         >
-          {copied ? "✓ Host Remote Link Copied!" : "Copy Private Host Link"}
+          {copied ? tr.copiedHostLink : tr.copyHostLink}
         </button>
       </div>
     </ModalOverlay>
@@ -107,6 +110,8 @@ export function SwitchGameModal({
   onPickGame: (game: Game, keepScores: boolean) => void;
   onClose: () => void;
 }) {
+  const [lang] = useLang();
+  const tr = t(lang);
   const [saved, setSaved] = useState<SavedRow[]>([]);
   const [keepScores, setKeepScores] = useState(true);
   const [loading, setLoading] = useState(true);
@@ -153,9 +158,9 @@ export function SwitchGameModal({
       >
         <div className="flex items-start justify-between gap-3">
           <div>
-            <span className="label !text-cran-600">🔗 Same Room · Same PIN · Zero Re-Scan</span>
+            <span className="label !text-cran-600">{tr.sameRoomBadge}</span>
             <h3 className="font-display text-2xl sm:text-3xl text-pine-900 mt-0.5">
-              Play Another Game With Everyone
+              {tr.playAnotherTitle}
             </h3>
           </div>
           <button
@@ -175,12 +180,12 @@ export function SwitchGameModal({
             checked={keepScores}
             onChange={(e) => setKeepScores(e.target.checked)}
           />
-          Keep everyone&apos;s current party scores into the next game
+          {tr.keepScoresLabel}
         </label>
 
         {!loading && saved.length > 0 && (
           <div>
-            <p className="label mb-2">Your Saved Games</p>
+            <p className="label mb-2">{tr.yourSavedGames}</p>
             <div className="grid sm:grid-cols-2 gap-2.5">
               {saved.map((g) => (
                 <button
@@ -205,7 +210,7 @@ export function SwitchGameModal({
         )}
 
         <div>
-          <p className="label mb-2">Instant Play Any of the 17 Ready Holiday Packs</p>
+          <p className="label mb-2">{tr.instantPlayPacks}</p>
           <div className="grid sm:grid-cols-2 gap-2">
             {TEMPLATES.map((t) => (
               <button

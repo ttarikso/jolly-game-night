@@ -10,6 +10,7 @@ import {
   RiSmartphoneLine,
 } from "@remixicon/react";
 import { BRAND } from "@/lib/brand";
+import { t, useLang } from "@/lib/i18n";
 import type { Format } from "@/lib/types";
 
 interface GameCard {
@@ -254,6 +255,8 @@ const PACKS_ROW = [
 ];
 
 export function NetflixGameRow() {
+  const [lang] = useLang();
+  const tr = t(lang);
   const [activeIdx, setActiveIdx] = useState(0);
   const railRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -287,10 +290,10 @@ export function NetflixGameRow() {
       <div className="flex items-center justify-between gap-4 mb-4">
         <div className="flex items-center gap-3">
           <h1 className="font-display text-lg sm:text-xl text-cream-50 tracking-tight">
-            Christmas Party Games
+            {tr.homeTitle}
           </h1>
           <span className="text-xs font-semibold text-cream-200/70">
-            Click any game to preview
+            {tr.homeHint}
           </span>
         </div>
         <div className="flex items-center gap-2 shrink-0">
@@ -353,7 +356,7 @@ export function NetflixGameRow() {
                   <div className="p-4 sm:p-5 flex flex-col justify-between h-full">
                     <div>
                       <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-gold-300">
-                        Live TV + Phone
+                        {tr.liveTvPhone}
                       </span>
                       <h2 className="font-display text-xl sm:text-2xl text-white leading-tight mt-0.5">
                         {g.title}
@@ -410,13 +413,13 @@ export function NetflixGameRow() {
             style={{ backgroundColor: "#F1641E", color: "#FFFFFF" }}
             className="btn text-sm sm:text-base font-extrabold px-7 py-3 shadow-lg hover:brightness-110"
           >
-            <RiShoppingBag3Line className="size-5" /> Buy on Etsy
+            <RiShoppingBag3Line className="size-5" /> {tr.buyOnEtsy}
           </a>
           <Link
             href={`/demo?mode=${cur.id}`}
             className="btn bg-white text-pine-950 hover:bg-gold-300 text-sm sm:text-base font-extrabold px-6 py-3 shadow-md"
           >
-            <RiPlayFill className="size-5" /> Try {cur.shortTitle} Demo
+            <RiPlayFill className="size-5" /> {cur.shortTitle} · {tr.tryDemo}
           </Link>
         </div>
       </div>
@@ -425,14 +428,14 @@ export function NetflixGameRow() {
       <section className="mt-8">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-3.5">
           <h2 className="font-display text-base sm:text-lg text-cream-50">
-            Included Ready Packs (17 Total)
+            {tr.includedPacks}
           </h2>
           <div className="flex flex-wrap items-center gap-4 text-xs text-cream-100/80">
             <Link href="/redeem" className="inline-flex items-center gap-1 hover:text-gold-300 transition font-semibold">
-              <RiKey2Line className="size-3.5 text-gold-300" /> Activate Etsy Order →
+              <RiKey2Line className="size-3.5 text-gold-300" /> {tr.activateEtsyOrder}
             </Link>
             <Link href="/join" className="inline-flex items-center gap-1 hover:text-gold-300 transition font-semibold">
-              <RiSmartphoneLine className="size-3.5 text-gold-300" /> Join with Room PIN →
+              <RiSmartphoneLine className="size-3.5 text-gold-300" /> {tr.joinWithPin}
             </Link>
           </div>
         </div>

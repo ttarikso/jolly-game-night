@@ -1,5 +1,27 @@
+"use client";
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
+import { LANGS, useLang, type Lang } from "@/lib/i18n";
+
+export function LangSwitch({ compact = false }: { compact?: boolean }) {
+  const [lang, setLang] = useLang();
+  return (
+    <select
+      aria-label="Language"
+      value={lang}
+      onChange={(e) => setLang(e.target.value as Lang)}
+      className={`rounded-full bg-white/10 hover:bg-white/18 border border-white/20 text-cream-50 font-bold cursor-pointer outline-none transition ${
+        compact ? "text-[11px] px-2 py-1" : "text-xs px-2.5 py-1.5"
+      }`}
+    >
+      {LANGS.map((l) => (
+        <option key={l.code} value={l.code} className="bg-[#0A2620] text-white">
+          {l.flag} {l.label}
+        </option>
+      ))}
+    </select>
+  );
+}
 
 export function Logo({ size = "md" }: { size?: "sm" | "md" | "lg" }) {
   if (size === "sm") {
@@ -44,7 +66,10 @@ export function Header({ right }: { right?: React.ReactNode }) {
         <Link href="/" aria-label={BRAND.name} className="shrink-0">
           <Logo size="sm" />
         </Link>
-        <nav className="flex items-center justify-end gap-1.5 sm:gap-2 flex-wrap">{right}</nav>
+        <nav className="flex items-center justify-end gap-1.5 sm:gap-2 flex-wrap">
+          {right}
+          <LangSwitch compact />
+        </nav>
       </div>
     </header>
   );

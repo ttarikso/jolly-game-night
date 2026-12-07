@@ -3,8 +3,9 @@ import { requireLicense, bad } from "@/lib/auth";
 import { listGames, createGame } from "@/lib/store";
 import { cleanData, FORMATS } from "@/lib/validate";
 import { TEMPLATES, BLANK } from "@/lib/templates";
-import { generateFullGameData } from "@/lib/generator";
+import { generateLocalizedGameData } from "@/lib/i18n-content";
 import { applyPersonalization } from "@/lib/personalize";
+import { isLang, type Lang } from "@/lib/i18n-data";
 import type { Format } from "@/lib/types";
 
 export async function GET(req: NextRequest) {
@@ -41,8 +42,9 @@ export async function POST(req: NextRequest) {
   if (body.generate) {
     const topic = String(body.topic || "mix");
     const count = Math.min(30, Math.max(1, Number(body.count) || 8));
-    const raw = generateFullGameData(format, topic, count);
-    const data = applyPersonalization(format, raw, body.groupName, body.guests);
+    const lang: Lang = isLang(body.lang) ? body.lang : "en";
+    const raw = generateLocalizedGameData(lang, format, topic, count);
+    const data = applyPersonalization(format, raw, body.groupName, body.guests, lang);
     const g = await createGame(lic.id, {
       title: String(body.title || "Christmas Party Game").slice(0, 120),
       format,

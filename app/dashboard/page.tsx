@@ -7,6 +7,7 @@ import { api, getKey, clearKey } from "@/lib/realtime";
 import { TEMPLATES } from "@/lib/templates";
 import { AVATARS, AvatarBadge } from "@/lib/avatars";
 import { FORMAT_INFO, Format } from "@/lib/types";
+import { LANGS, t, useLang } from "@/lib/i18n";
 import { toast } from "@/components/base/toast/toast";
 
 type Row = { id: string; title: string; format: Format; updated_at: string; count: number; theme: string };
@@ -177,6 +178,8 @@ const GAME_TABS: GameTab[] = [
 
 function Dashboard() {
   const r = useRouter();
+  const [lang, setLang] = useLang();
+  const tr = t(lang);
   const [games, setGames] = useState<Row[] | null>(null);
   const [email, setEmail] = useState("");
   const [err, setErr] = useState("");
@@ -263,6 +266,7 @@ function Dashboard() {
         theme: genTheme,
         teams: activeTab.teams,
         title: finalTitle,
+        lang,
         groupName: groupName.trim() || undefined,
         guests: guestNames.trim() || undefined,
       },
@@ -280,7 +284,7 @@ function Dashboard() {
               className="px-3 py-1.5 rounded-full text-xs font-semibold text-cream-100/80 hover:text-white hover:bg-white/10 transition"
               onClick={() => setShowKey(!showKey)}
             >
-              {showKey ? `Key: ${getKey()}` : "🔑 Access Key"}
+              {showKey ? `Key: ${getKey()}` : tr.accessKey}
             </button>
             <button
               className="btn btn-ghost text-xs !px-3.5 !py-1.5"
@@ -289,7 +293,7 @@ function Dashboard() {
                 r.push("/");
               }}
             >
-              Sign out
+              {tr.signOut}
             </button>
           </>
         }
@@ -300,15 +304,31 @@ function Dashboard() {
         <div className="flex flex-wrap items-end justify-between gap-4 mb-5">
           <div>
             <span className="text-xs font-extrabold uppercase tracking-[0.2em] text-gold-300">
-              🎅 Host Studio · {email}
+              {tr.studioEyebrow} · {email}
             </span>
             <h1 className="font-display text-3xl md:text-4xl text-cream-50 mt-1">
-              Pick a Game to Launch
+              {tr.studioHeading}
             </h1>
           </div>
-          <span className="text-xs text-cream-200/75 bg-white/8 border border-white/15 rounded-full px-3.5 py-1.5">
-            9 Live Games · 17 Ready Packs · 20 Avatars
-          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-xs text-cream-200/75 bg-white/8 border border-white/15 rounded-full px-3.5 py-1.5">
+              {tr.studioBadge}
+            </span>
+            <div className="inline-flex items-center gap-1 bg-black/30 border border-white/15 rounded-full p-1">
+              {LANGS.map((l) => (
+                <button
+                  key={l.code}
+                  type="button"
+                  onClick={() => setLang(l.code)}
+                  className={`px-2.5 py-1 rounded-full text-xs font-bold transition ${
+                    lang === l.code ? "bg-gold-400 text-ink shadow" : "text-cream-100/75 hover:text-white"
+                  }`}
+                >
+                  {l.flag} {l.label}
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
 
         {err && <p className="mb-4 text-gold-400 font-bold">{err}</p>}
@@ -358,7 +378,7 @@ function Dashboard() {
           {activeTab.variants && (
             <div className="mt-4">
               <span className="text-xs font-bold uppercase tracking-wider text-gold-300 block mb-2">
-                Choose Style
+                {tr.chooseStyle}
               </span>
               <div className="flex flex-wrap gap-2">
                 {activeTab.variants.map((v) => {
@@ -388,7 +408,7 @@ function Dashboard() {
           <div className="grid md:grid-cols-[1fr_auto_auto] gap-4 items-end mt-5">
             <label className="block">
               <span className="text-xs font-bold uppercase tracking-wider text-gold-300">
-                Game Title
+                {tr.gameTitle}
               </span>
               <input
                 className="input mt-1 font-serif text-lg"
@@ -419,7 +439,7 @@ function Dashboard() {
 
             <label className="block">
               <span className="text-xs font-bold uppercase tracking-wider text-gold-300">
-                Backdrop Theme
+                {tr.backdropTheme}
               </span>
               <select
                 className="input mt-1 font-bold"
@@ -442,7 +462,7 @@ function Dashboard() {
               onClick={() => setShowPersonalize((v) => !v)}
               className="text-xs font-bold text-gold-300 hover:text-gold-200 inline-flex items-center gap-1.5 transition"
             >
-              <span>✨ {showPersonalize ? "Hide personalization" : "Personalize with your family / office & guest names (optional)"}</span>
+              <span>✨ {showPersonalize ? tr.personalizeClose : tr.personalizeOpen}</span>
               <span className="opacity-70">{showPersonalize ? "▲" : "▼"}</span>
             </button>
 
@@ -450,7 +470,7 @@ function Dashboard() {
               <div className="grid sm:grid-cols-2 gap-3 mt-3 bg-black/20 rounded-2xl p-3.5 border border-white/10">
                 <label className="block">
                   <span className="text-[11px] font-bold uppercase tracking-wider text-cream-200/80">
-                    Family / Group / Office Name
+                    {tr.groupNameLabel}
                   </span>
                   <input
                     className="input mt-1 text-sm"
@@ -462,7 +482,7 @@ function Dashboard() {
                 </label>
                 <label className="block">
                   <span className="text-[11px] font-bold uppercase tracking-wider text-cream-200/80">
-                    Guest Names (comma-separated)
+                    {tr.guestNamesLabel}
                   </span>
                   <input
                     className="input mt-1 text-sm"
@@ -473,7 +493,7 @@ function Dashboard() {
                   />
                 </label>
                 <p className="sm:col-span-2 text-[11px] text-cream-200/65">
-                  Automatically weaves your group and guest names into custom prompts, icebreakers, and game titles.
+                  {tr.personalizeNote}
                 </p>
               </div>
             )}
@@ -486,7 +506,7 @@ function Dashboard() {
               onClick={() => handleBuildGame(false)}
               className="btn btn-ghost text-sm px-6 py-3"
             >
-              {busy === "build-edit" ? "Building…" : "✏️ Edit Questions"}
+              {busy === "build-edit" ? tr.building : tr.editQuestions}
             </button>
             <button
               type="button"
@@ -494,7 +514,7 @@ function Dashboard() {
               onClick={() => handleBuildGame(true)}
               className="btn btn-gold text-base px-8 py-3 shadow-lg"
             >
-              {busy === "build-play" ? "Opening…" : "▶ Play Live on TV"}
+              {busy === "build-play" ? tr.opening : tr.playLiveTv}
             </button>
           </div>
         </section>

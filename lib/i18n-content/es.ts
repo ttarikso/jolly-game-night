@@ -1,0 +1,297 @@
+import type {
+  BingoItem,
+  BoardCategory,
+  BuzzerQuestion,
+  ImpostorWord,
+  MostLikelyPrompt,
+  PriceItem,
+  TopRound,
+  WheelPuzzle,
+} from "../types";
+
+export type RawLocMc = {
+  topic: string;
+  q: string;
+  right: string;
+  wrongs: string[];
+  time?: number;
+  note?: string;
+};
+
+export interface LocalizedPack {
+  mc: RawLocMc[];
+  buzzer: Array<BuzzerQuestion & { topic: string }>;
+  boardCategories: BoardCategory[];
+  boardFinal: { q: string; a: string };
+  topRounds: TopRound[];
+  bingo: BingoItem[];
+  mostLikely: MostLikelyPrompt[];
+  impostor: ImpostorWord[];
+  wheel: WheelPuzzle[];
+  price: PriceItem[];
+}
+
+export const ES_PACK: LocalizedPack = {
+  mc: [
+    { topic: "movies", q: "En 'Solo en Casa' (Mi Pobre Angelito), ¿cómo se llama el niño olvidado?", right: "Kevin McCallister", wrongs: ["Tommy McCallister", "Charlie Bucket", "Ralphie Parker"] },
+    { topic: "movies", q: "¿A qué ciudad vuela la familia de Kevin en la primera película de 'Solo en Casa'?", right: "París", wrongs: ["Londres", "Roma", "Nueva York"] },
+    { topic: "movies", q: "En 'El Grinch', ¿cuántos tamaños crece el corazón del Grinch al final?", right: "Tres tamaños", wrongs: ["Dos tamaños", "Cinco tamaños", "Diez tamaños"] },
+    { topic: "movies", q: "¿Qué película animada de Netflix (2019) cuenta el origen de Santa con un cartero?", right: "Klaus", wrongs: ["El Expreso Polar", "Arthur Christmas", "Frozen"] },
+    { topic: "movies", q: "En 'Elf', ¿qué ingrediente dulce echa Buddy sobre sus espaguetis?", right: "Sirope de arce", wrongs: ["Miel de abeja", "Salsa de fresa", "Caramelo salado"] },
+    { topic: "movies", q: "En 'El Expreso Polar', ¿cuál es el Primer Regalo de Navidad que pide el niño?", right: "Un cascabel de plata", wrongs: ["Un boleto dorado", "Un tren de madera", "Una bufanda roja"] },
+    { topic: "music", q: "¿Qué cantante es conocida mundialmente como la 'Reina de la Navidad'?", right: "Mariah Carey", wrongs: ["Ariana Grande", "Shakira", "Celine Dion"] },
+    { topic: "music", q: "¿Quién cantó el clásico navideño bilingüe 'Feliz Navidad'?", right: "José Feliciano", wrongs: ["Luis Miguel", "Julio Iglesias", "Ricky Martin"] },
+    { topic: "music", q: "¿Qué dúo ochentero cantó el éxito mundial 'Last Christmas'?", right: "Wham!", wrongs: ["ABBA", "Queen", "Duran Duran"] },
+    { topic: "music", q: "¿Qué cantante canadiense vuelve al #1 cada diciembre con su álbum 'Christmas'?", right: "Michael Bublé", wrongs: ["Justin Bieber", "Shawn Mendes", "Ed Sheeran"] },
+    { topic: "funny", q: "¿Qué cadena de comida rápida es la cena más popular de Nochebuena en Japón?", right: "KFC", wrongs: ["McDonald's", "Domino's", "Burger King"] },
+    { topic: "funny", q: "En España, ¿cuántas uvas se comen con las campanadas de Nochevieja?", right: "12 uvas", wrongs: ["10 uvas", "24 uvas", "7 uvas"] },
+    { topic: "funny", q: "¿Qué bebida navideña de Starbucks inicia la temporada de vasos rojos cada noviembre?", right: "Peppermint Mocha", wrongs: ["Matcha de Canela", "Latte de Turrón", "Frappuccino Polar"] },
+    { topic: "funny", q: "¿Cuál fue la primera canción tocada en el espacio por astronautas en 1965?", right: "Jingle Bells", wrongs: ["Noche de Paz", "Feliz Navidad", "Blanca Navidad"] },
+    { topic: "funny", q: "¿Qué marca de refrescos ayudó a popularizar el traje rojo moderno de Papá Noel?", right: "Coca-Cola", wrongs: ["Pepsi", "Fanta", "Sprite"] },
+    { topic: "truefalse", q: "VERDADERO o FALSO: 'Jingle Bells' se escribió originalmente para Acción de Gracias.", right: "TRUE", wrongs: ["FALSE"], time: 15 },
+    { topic: "truefalse", q: "VERDADERO o FALSO: Tanto los renos machos como las hembras tienen astas.", right: "TRUE", wrongs: ["FALSE"], time: 15 },
+    { topic: "truefalse", q: "VERDADERO o FALSO: En Australia, Navidad cae en pleno verano.", right: "TRUE", wrongs: ["FALSE"], time: 15 },
+    { topic: "truefalse", q: "VERDADERO o FALSO: El código postal oficial de Santa en Canadá es H0H 0H0.", right: "TRUE", wrongs: ["FALSE"], time: 15 },
+    { topic: "truefalse", q: "VERDADERO o FALSO: 'Jungla de Cristal' (Die Hard) se estrenó en cines en julio.", right: "TRUE", wrongs: ["FALSE"], time: 15 },
+    { topic: "truefalse", q: "VERDADERO o FALSO: El árbol del Rockefeller Center en Nueva York es de plástico.", right: "FALSE", wrongs: ["TRUE"], time: 15 },
+    { topic: "would_you_rather", q: "¿Qué prefieres: una Navidad nevada en cabaña O una Navidad soleada en la playa?", right: "Cabaña con nieve", wrongs: ["Playa soleada"], time: 15 },
+    { topic: "would_you_rather", q: "¿Qué prefieres: recibir 10 regalos sorpresa pequeños O 1 regalo grande que ya sabes?", right: "10 regalos sorpresa", wrongs: ["1 regalo grande"], time: 15 },
+    { topic: "would_you_rather", q: "¿Qué prefieres: cocinar la cena de Navidad para 25 personas O lavar todos los platos?", right: "Cocinar para 25", wrongs: ["Lavar todos los platos"], time: 15 },
+    { topic: "would_you_rather", q: "¿Qué prefieres: abrir regalos en Nochebuena O esperar a la mañana de Navidad?", right: "Abrir en Nochebuena", wrongs: ["Mañana de Navidad"], time: 15 },
+    { topic: "would_you_rather", q: "¿Qué prefieres: chocolate caliente ilimitado O galletas navideñas ilimitadas?", right: "Galletas ilimitadas", wrongs: ["Chocolate ilimitado"], time: 15 },
+    { topic: "would_you_rather", q: "¿Qué prefieres: llevar un suéter navideño feo todo el mes O escuchar solo Mariah Carey?", right: "Suéter feo todo el mes", wrongs: ["Solo Mariah Carey"], time: 15 },
+    { topic: "kids", q: "En 'Frozen', ¿cómo se llama el muñeco de nieve al que le encantan los abrazos calentitos?", right: "Olaf", wrongs: ["Frosty", "Sven", "Kristoff"] },
+    { topic: "kids", q: "¿Qué verdura dejan tradicionalmente los niños para los renos de Santa?", right: "Zanahorias", wrongs: ["Plátanos", "Tomates", "Lechuga"] },
+    { topic: "kids", q: "¿Cuántos renos tiran del trineo de Papá Noel INCLUYENDO a Rodolfo?", right: "9", wrongs: ["6", "8", "12"] },
+    { topic: "kids", q: "¿De qué color es el Grinch?", right: "Verde", wrongs: ["Azul", "Rojo", "Morado"] },
+    { topic: "kids", q: "¿Cómo se llama el perro fiel del Grinch?", right: "Max", wrongs: ["Buddy", "Rex", "Toby"] },
+    { topic: "kids", q: "¿Qué dulce a rayas tiene forma de bastón o letra 'J'?", right: "Bastón de caramelo", wrongs: ["Piruleta", "Churro", "Malvavisco"] },
+    { topic: "party", q: "¿Qué dulce navideño italiano es alto, esponjoso y lleva frutas confitadas o chocolate?", right: "Panettone", wrongs: ["Tiramisú", "Cannoli", "Croissant"] },
+    { topic: "party", q: "¿Qué juego de oficina consiste en robar regalos divertidos de los compañeros?", right: "Elefante Blanco / Amigo Invisible", wrongs: ["Bingo Polar", "Ruleta de Nieve", "Lotería Elf"] },
+    { topic: "party", q: "¿Cuál es el regalo más re-regalado del mundo según encuestas navideñas?", right: "Velas aromáticas", wrongs: ["Tazas de café", "Calcetines", "Bufandas"] },
+    { topic: "party", q: "¿Qué bebida caliente con vino tinto, canela y naranja es típica de mercados navideños?", right: "Vino caliente (Glühwein)", wrongs: ["Sangría fría", "Mojito", "Margarita"] },
+    { topic: "party", q: "En el reto viral 'Whamageddon', ¿qué canción debes evitar escuchar en diciembre?", right: "Last Christmas de Wham!", wrongs: ["Jingle Bells", "Feliz Navidad", "Noche de Paz"] },
+    { topic: "party", q: "¿Qué licor cremoso irlandés es el favorito para el café y chocolate navideño?", right: "Baileys", wrongs: ["Campari", "Aperol", "Tequila"] },
+    { topic: "most_likely", q: "¿Cuál es la mejor película de Navidad de todos los tiempos?", right: "Solo en Casa", wrongs: ["Elf", "El Grinch", "Die Hard"], time: 15 },
+    { topic: "most_likely", q: "¿Cuándo terminas normalmente tus compras de Navidad?", right: "El 23 de diciembre en pánico", wrongs: ["En noviembre", "Principios de diciembre", "Tarjetas regalo el 25"], time: 15 },
+    { topic: "most_likely", q: "¿Cuál es la mejor parte de la cena de Navidad?", right: "Los postres y dulces", wrongs: ["El plato principal", "Las bebidas", "Las sobras al día siguiente"], time: 15 },
+    { topic: "most_likely", q: "¿Cómo envuelves los regalos?", right: "Bolsas de regalo y listo", wrongs: ["Perfectos de Pinterest", "Caos y medio rollo de cinta", "Alguien más los envuelve"], time: 15 },
+    { topic: "most_likely", q: "¿Cuándo pones el árbol de Navidad?", right: "Principios de diciembre", wrongs: ["¡1 de noviembre!", "Nochebuena", "No pongo árbol"], time: 15 },
+    { topic: "most_likely", q: "¿Qué haces justo después de abrir los regalos?", right: "Una gran siesta", wrongs: ["Ver películas navideñas", "Jugar en familia", "Recoger el papel"], time: 15 },
+  ],
+  buzzer: [
+    { topic: "emoji_movies", q: "👦 😱 🏠 🪤 🎄", a: "Solo en Casa (Home Alone)", hint: "¡Kevin!", big: true, points: 100 },
+    { topic: "emoji_movies", q: "🧝 🍝 🍁 🏙️ 🎅", a: "Elf", hint: "Will Ferrell en Nueva York", big: true, points: 100 },
+    { topic: "emoji_movies", q: "💚 👹 🏔️ 🐶 🎁", a: "El Grinch", hint: "Robó la Navidad", big: true, points: 100 },
+    { topic: "emoji_movies", q: "🚂 🎫 🔔 ❄️ 🎅", a: "El Expreso Polar", hint: "¡Todos a bordo!", big: true, points: 100 },
+    { topic: "emoji_movies", q: "❄️ 👸 ⛄ 🎵 🏰", a: "Frozen", hint: "¡Suéltalo!", big: true, points: 100 },
+    { topic: "emoji_movies", q: "✉️ 🏔️ 🪵 🎅 ❄️", a: "Klaus", hint: "Película animada de Netflix", big: true, points: 100 },
+    { topic: "emoji_movies", q: "🏢 💥 🔫 🎅 🎄", a: "Jungla de Cristal (Die Hard)", hint: "Nakatomi Plaza", big: true, points: 100 },
+    { topic: "emoji_movies", q: "💌 🇬🇧 ✈️ ❤️ 🎄", a: "Love Actually", hint: "Comedia romántica británica", big: true, points: 100 },
+    { topic: "emoji_songs", q: "🇪🇸 🎸 🎉 🎄 ❤️", a: "Feliz Navidad", hint: "José Feliciano", big: true, points: 100 },
+    { topic: "emoji_songs", q: "🎁 ❌ 🎄 👉 ❤️", a: "All I Want for Christmas Is You", hint: "Mariah Carey", big: true, points: 100 },
+    { topic: "emoji_songs", q: "💔 🎄 📅 🎁 🎶", a: "Last Christmas", hint: "Wham!", big: true, points: 100 },
+    { topic: "emoji_songs", q: "🔴 👃 🦌 ✨ 🛷", a: "Rodolfo el Reno", hint: "Nariz roja brillante", big: true, points: 100 },
+    { topic: "emoji_songs", q: "🌙 🤫 ⭐ 👼 🎶", a: "Noche de Paz", hint: "Villancico clásico", big: true, points: 100 },
+    { topic: "emoji_songs", q: "🐟 🐟 🌊 🍺 🎄", a: "Los Peces en el Río", hint: "Pero mira cómo beben…", big: true, points: 100 },
+    { topic: "lyrics", q: "“Pero mira cómo beben los peces en el río…”", a: "Pero mira cómo beben por ver al Dios nacido!", hint: "Villancico clásico", points: 100 },
+    { topic: "lyrics", q: "“Feliz Navidad, Feliz Navidad, Feliz Navidad…”", a: "¡Próspero año y felicidad!", hint: "José Feliciano", points: 100 },
+    { topic: "lyrics", q: "“Campana sobre campana, y sobre campana…”", a: "Una, asómate a la ventana!", hint: "Villancico tradicional", points: 100 },
+    { topic: "lyrics", q: "“Last Christmas, I gave you my heart, but the very next day…”", a: "You gave it away!", hint: "Wham!", points: 100 },
+    { topic: "lyrics", q: "“Noche de paz, noche de amor, todo duerme…”", a: "En derredor!", hint: "Clásico navideño", points: 100 },
+    { topic: "lyrics", q: "“Mi burrito sabanero va camino de…”", a: "¡Belén!", hint: "Villancico popular", points: 100 },
+    { topic: "riddles", q: "¿Qué cae en invierno en el Polo Norte pero nunca se lastima?", a: "¡La nieve!", hint: "Blanca y suave", points: 100 },
+    { topic: "riddles", q: "¿Dónde guarda su dinero un muñeco de nieve?", a: "¡En un banco de nieve!", hint: "Juego de palabras", points: 100 },
+    { topic: "riddles", q: "¿Qué tipo de música escuchan siempre los elfos?", a: "¡Música Wrap (envolver)!", hint: "Regalos + música", points: 100 },
+    { topic: "riddles", q: "¿Qué tiene agujas todo el año pero nunca sabe coser?", a: "¡Un árbol de Navidad (pino)!", hint: "Decoración navideña", points: 100 },
+    { topic: "riddles", q: "¿Por qué Papá Noel siempre es tan bueno en jardinería?", a: "¡Porque siempre dice Ho, Ho, Ho!", hint: "Risa clásica", points: 100 },
+    { topic: "riddles", q: "¿Qué está en la mesa de Navidad, se corta pero nunca se come?", a: "¡Una baraja de cartas (o el mantel)!", hint: "Acertijo clásico", points: 100 },
+    { topic: "whoami", q: "1) Vivo en el Monte Crumpit. 2) Mi perro se llama Max. 3) Mi corazón creció tres tamaños.", a: "El Grinch", points: 150 },
+    { topic: "whoami", q: "1) Me quedé solo en casa. 2) Amo la pizza de queso. 3) Detuve a los Bandidos Mojados.", a: "Kevin McCallister", points: 150 },
+    { topic: "whoami", q: "1) Elsa me creó. 2) Sueño con el verano. 3) ¡Me encantan los abrazos calentitos!", a: "Olaf", points: 150 },
+    { topic: "whoami", q: "1) Mi nariz brilla roja. 2) Guío el trineo en la niebla. 3) Soy el reno más famoso.", a: "Rodolfo el Reno", points: 150 },
+  ],
+  boardCategories: [
+    {
+      name: "Cine de Navidad",
+      questions: [
+        { value: 100, q: "¿Cómo se llama el niño protagonista de 'Solo en Casa'?", a: "Kevin McCallister" },
+        { value: 200, q: "¿Qué actor interpreta a Buddy en 'Elf'?", a: "Will Ferrell" },
+        { value: 300, q: "¿En qué pueblo viven los personajes de 'El Grinch'?", a: "Villa Quién (Whoville)" },
+        { value: 400, q: "¿Qué bebida sirve el tren en una gran escena musical de 'El Expreso Polar'?", a: "Chocolate caliente" },
+        { value: 500, q: "¿En qué lujoso hotel de Nueva York se aloja Kevin en 'Solo en Casa 2'?", a: "El Hotel Plaza" },
+      ],
+    },
+    {
+      name: "Éxitos Navideños",
+      questions: [
+        { value: 100, q: "¿Quién canta 'All I Want for Christmas Is You'?", a: "Mariah Carey" },
+        { value: 200, q: "¿Quién canta 'Feliz Navidad'?", a: "José Feliciano" },
+        { value: 300, q: "¿Qué dúo cantó 'Last Christmas'?", a: "Wham!" },
+        { value: 400, q: "¿Qué cantante lanzó el éxito moderno 'Santa Tell Me'?", a: "Ariana Grande" },
+        { value: 500, q: "¿Qué canción navideña tiene el récord de más reproducciones en Spotify?", a: "All I Want for Christmas Is You" },
+      ],
+    },
+    {
+      name: "Tradiciones del Mundo",
+      questions: [
+        { value: 100, q: "¿Cuántas uvas se comen en España en Nochevieja?", a: "12 uvas" },
+        { value: 200, q: "¿Qué cadena de pollo frito es cena tradicional de Navidad en Japón?", a: "KFC" },
+        { value: 300, q: "¿En qué país nació la tradición del árbol de Navidad decorado?", a: "Alemania" },
+        { value: 400, q: "¿En qué país está el pueblo oficial de Papá Noel (Laponia)?", a: "Finlandia" },
+        { value: 500, q: "¿Qué día llegan los Reyes Magos en España y Latinoamérica?", a: "6 de enero" },
+      ],
+    },
+    {
+      name: "Comida y Dulces",
+      questions: [
+        { value: 100, q: "¿Qué dulce típico español lleva almendras y miel en Navidad?", a: "Turrón" },
+        { value: 200, q: "¿Qué pan dulce italiano lleva frutas confitadas o chocolate?", a: "Panettone" },
+        { value: 300, q: "¿Qué rosca dulce se come el Día de Reyes con una figurita escondida?", a: "Roscón / Rosca de Reyes" },
+        { value: 400, q: "¿Qué galleta con especias se usa para construir casitas navideñas?", a: "Pan de jengibre" },
+        { value: 500, q: "¿Cómo se llama el postre francés navideño con forma de tronco?", a: "Tronco de Navidad (Bûche de Noël)" },
+      ],
+    },
+    {
+      name: "Papá Noel y Renos",
+      questions: [
+        { value: 100, q: "¿De qué color es el traje clásico de Papá Noel?", a: "Rojo y blanco" },
+        { value: 200, q: "¿Qué reno tiene una nariz roja brillante?", a: "Rodolfo" },
+        { value: 300, q: "¿Por dónde entra Santa a dejar los regalos?", a: "Por la chimenea" },
+        { value: 400, q: "¿Cuántos renos tiran del trineo incluyendo a Rodolfo?", a: "9 renos" },
+        { value: 500, q: "¿Qué merienda dejan los niños junto al árbol para Papá Noel?", a: "Leche y galletas" },
+      ],
+    },
+  ],
+  boardFinal: { q: "¿Qué canción fue la primera en tocarse en el espacio exterior en 1965?", a: "Jingle Bells" },
+  topRounds: [
+    {
+      q: "Nombra una película de Navidad que casi todo el mundo ve cada diciembre",
+      answers: [
+        { text: "Solo en Casa (Mi Pobre Angelito)", points: 38 },
+        { text: "El Grinch", points: 25 },
+        { text: "Elf", points: 17 },
+        { text: "El Expreso Polar", points: 11 },
+        { text: "Klaus / Love Actually", points: 9 },
+      ],
+    },
+    {
+      q: "Nombra algo que las personas fingen amar cuando lo desenvuelven en Navidad",
+      answers: [
+        { text: "Calcetines / Ropa interior", points: 36 },
+        { text: "Un suéter feo", points: 25 },
+        { text: "Una vela aromática", points: 17 },
+        { text: "Una taza", points: 13 },
+        { text: "Perfume que no les gusta", points: 9 },
+      ],
+    },
+    {
+      q: "Nombra algo que NUNCA puede faltar en la cena de Navidad",
+      answers: [
+        { text: "Pavo / Asado / Jamón", points: 35 },
+        { text: "Turrón / Panettone / Postres", points: 27 },
+        { text: "Vino / Champán / Sidra", points: 18 },
+        { text: "Ensalada / Puré", points: 12 },
+        { text: "Galletas y chocolate", points: 8 },
+      ],
+    },
+    {
+      q: "Nombra una canción navideña que se te queda pegada todo diciembre",
+      answers: [
+        { text: "All I Want for Christmas Is You", points: 36 },
+        { text: "Feliz Navidad", points: 26 },
+        { text: "Los Peces en el Río", points: 16 },
+        { text: "Last Christmas", points: 13 },
+        { text: "Mi Burrito Sabanero", points: 9 },
+      ],
+    },
+    {
+      q: "Nombra algo que siempre se acaba en Nochebuena",
+      answers: [
+        { text: "Cinta adhesiva", points: 34 },
+        { text: "Papel de regalo", points: 27 },
+        { text: "Pilas (AA / AAA)", points: 19 },
+        { text: "Hielo / Bebidas", points: 12 },
+        { text: "Paciencia", points: 8 },
+      ],
+    },
+    {
+      q: "Nombra un regalo imposible de envolver bonito",
+      answers: [
+        { text: "Una bicicleta", points: 37 },
+        { text: "Un peluche gigante", points: 24 },
+        { text: "Un balón", points: 18 },
+        { text: "Una guitarra", points: 12 },
+        { text: "Una botella de vino", points: 9 },
+      ],
+    },
+  ],
+  bingo: [
+    { emoji: "🎅", label: "Papá Noel" }, { emoji: "🎄", label: "Árbol de Navidad" }, { emoji: "⛄", label: "Muñeco de Nieve" },
+    { emoji: "🦌", label: "Rodolfo" }, { emoji: "🎁", label: "Regalo" }, { emoji: "🧦", label: "Calcetín" },
+    { emoji: "🍪", label: "Galletas" }, { emoji: "🥛", label: "Leche" }, { emoji: "❄️", label: "Copo de Nieve" },
+    { emoji: "🔔", label: "Campanas" }, { emoji: "⭐", label: "Estrella" }, { emoji: "🕯️", label: "Vela" },
+    { emoji: "🍬", label: "Bastón Dulce" }, { emoji: "🧣", label: "Bufanda" }, { emoji: "☕", label: "Chocolate Caliente" },
+    { emoji: "🧝", label: "Elfo" }, { emoji: "🛷", label: "Trineo" }, { emoji: "🔥", label: "Chimenea" },
+    { emoji: "🎶", label: "Villancicos" }, { emoji: "🧥", label: "Suéter Feo" }, { emoji: "🎀", label: "Lazo Rojo" },
+    { emoji: "🐧", label: "Pingüino" }, { emoji: "🚂", label: "Expreso Polar" }, { emoji: "👼", label: "Ángel" },
+    { emoji: "🥂", label: "Brindis" }, { emoji: "🏠", label: "Casa de Jengibre" }, { emoji: "✨", label: "Luces" },
+    { emoji: "🧤", label: "Guantes" }, { emoji: "🍇", label: "12 Uvas" }, { emoji: "👑", label: "Reyes Magos" },
+    { emoji: "🍫", label: "Turrón" }, { emoji: "🎉", label: "Fiesta" },
+  ],
+  mostLikely: [
+    { text: "¿Quién es más probable que espíe sus regalos antes de tiempo?" },
+    { text: "¿Quién es más probable que compre todos los regalos el 24 de diciembre?" },
+    { text: "¿Quién es más probable que re-regale un obsequio navideño?" },
+    { text: "¿Quién es más probable que se duerma justo después de la cena?" },
+    { text: "¿Quién es más probable que ponga música navideña desde octubre?" },
+    { text: "¿Quién es más probable que use el suéter navideño más feo con orgullo?" },
+    { text: "¿Quién es más probable que se coma las galletas de Papá Noel?" },
+    { text: "¿Quién es más probable que llore viendo una película navideña?" },
+    { text: "¿Quién es más probable que se vuelva demasiado competitivo en los juegos?" },
+    { text: "¿Quién es más probable que deje el árbol armado hasta marzo?" },
+    { text: "¿Quién es más probable que cante villancicos a todo pulmón?" },
+    { text: "¿Quién es más probable que acabe en la lista traviesa de Santa?" },
+    { text: "¿Quién es más probable que tome 100 fotos frente al árbol?" },
+    { text: "¿Quién es más probable que arruine una sorpresa sin querer?" },
+    { text: "¿Quién es más probable que se despierte primero el 25 de diciembre?" },
+    { text: "¿Quién es más probable que robe el mejor regalo en el intercambio?" },
+  ],
+  impostor: [
+    { word: "Árbol de Navidad", category: "Decoración" }, { word: "Solo en Casa", category: "Película" },
+    { word: "El Grinch", category: "Personaje" }, { word: "Turrón", category: "Dulce" },
+    { word: "Chocolate Caliente", category: "Bebida" }, { word: "Panettone", category: "Postre" },
+    { word: "Reyes Magos", category: "Tradición" }, { word: "Rodolfo", category: "Polo Norte" },
+    { word: "Suéter Feo", category: "Ropa" }, { word: "Chimenea", category: "Casa" },
+    { word: "Amigo Invisible", category: "Fiesta" }, { word: "12 Uvas", category: "Nochevieja" },
+    { word: "Mariah Carey", category: "Música" }, { word: "Muñeco de Nieve", category: "Invierno" },
+    { word: "Papel de Regalo", category: "Regalos" }, { word: "Villancicos", category: "Música" },
+    { word: "Trineo", category: "Polo Norte" }, { word: "Patinaje sobre Hielo", category: "Actividad" },
+  ],
+  wheel: [
+    { phrase: "FELIZ NAVIDAD Y PROSPERO ANO", category: "Saludo" },
+    { phrase: "SOLO EN CASA", category: "Pelicula" },
+    { phrase: "LOS PECES EN EL RIO", category: "Villancico" },
+    { phrase: "NOCHE DE PAZ NOCHE DE AMOR", category: "Villancico" },
+    { phrase: "CHOCOLATE CALIENTE CON CHURROS", category: "Antojo" },
+    { phrase: "EL EXPRESO POLAR", category: "Pelicula" },
+    { phrase: "AMIGO INVISIBLE", category: "Fiesta" },
+    { phrase: "CAMPANA SOBRE CAMPANA", category: "Villancico" },
+    { phrase: "RODOLFO EL RENO", category: "Personaje" },
+    { phrase: "ROSCON DE REYES", category: "Postre" },
+  ],
+  price: [
+    { emoji: "🎄", name: "Árbol de Navidad Nevado 2.1m con Luces LED", price: 219, hint: "Incluye 500 luces cálidas" },
+    { emoji: "🧱", name: "LEGO Trineo de Papá Noel (343 piezas)", price: 40, hint: "Con 4 renos incluidos" },
+    { emoji: "🎮", name: "Nintendo Switch OLED", price: 349, hint: "Consola portátil con pantalla 7\"" },
+    { emoji: "🎧", name: "Apple AirPods Pro (2ª Gen)", price: 249, hint: "Cancelación activa de ruido" },
+    { emoji: "🧥", name: "Suéter Navideño Feo con Luces LED", price: 45, hint: "Tejido suave con luces" },
+    { emoji: "🚂", name: "Tren Eléctrico para Árbol de Navidad", price: 68, hint: "Con humo real y sonido" },
+    { emoji: "☕", name: "Cafetera Nespresso Vertuo", price: 179, hint: "Espuma automática" },
+    { emoji: "🍫", name: "Calendario de Adviento Lindt (24 bombones)", price: 18, hint: "Chocolate suizo" },
+    { emoji: "🥤", name: "Vaso Térmico Stanley 40oz Rojo Navidad", price: 45, hint: "Acero inoxidable" },
+    { emoji: "📸", name: "Cámara Instantánea Fujifilm Instax Mini 12", price: 89, hint: "Con pack de fotos" },
+    { emoji: "🍪", name: "Kit Casa de Jengibre Deluxe", price: 20, hint: "Galletas + glaseado + dulces" },
+    { emoji: "🕯️", name: "Vela de Lujo Pino y Canela (3 mechas)", price: 28, hint: "45 horas de duración" },
+  ],
+};

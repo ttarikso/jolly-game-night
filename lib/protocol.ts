@@ -1,4 +1,5 @@
 import type { Format, BingoItem } from "./types";
+import type { Lang } from "./i18n-data";
 
 /* Messages between the host screen (authoritative) and player phones. */
 
@@ -9,6 +10,7 @@ export type Phase = "lobby" | "q" | "vote" | "reveal" | "scores" | "board" | "fi
 
 export interface PublicState {
   v: number;
+  lang?: Lang;
   title: string;
   format: Format;
   theme: string;

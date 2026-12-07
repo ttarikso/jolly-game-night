@@ -9,6 +9,7 @@ import type { PublicState, ToPlayer } from "@/lib/protocol";
 import { TEAM_COLORS } from "@/lib/protocol";
 import { BingoPhone, MostLikelyPhone, ImpostorPhone, PricePhone } from "@/components/new-player-views";
 import { WinnerCard } from "@/components/WinnerCard";
+import { t, useLang } from "@/lib/i18n";
 
 type Meta = { title: string; format: string; teams: boolean; theme: string };
 
@@ -27,6 +28,7 @@ function pidFor(pin: string) {
 }
 
 export function PlayerApp({ pin }: { pin: string }) {
+  const [savedLang] = useLang();
   const [meta, setMeta] = useState<Meta | null>(null);
   const [err, setErr] = useState("");
   const [name, setName] = useState("");
@@ -122,13 +124,16 @@ export function PlayerApp({ pin }: { pin: string }) {
     return () => clearInterval(iv);
   }, []);
 
+  const activeLang = state?.lang || savedLang;
+  const tr = t(activeLang);
+
   if (err)
     return (
       <Stage className="grid place-items-center p-6">
         <div className="card p-6 text-center max-w-sm">
           <p className="font-semibold">{err}</p>
           <Link href="/join" className="btn btn-gold mt-4">
-            Try another PIN
+            {tr.tryAnotherPin}
           </Link>
         </div>
       </Stage>
@@ -152,7 +157,7 @@ export function PlayerApp({ pin }: { pin: string }) {
             <div className="flex items-center gap-4 bg-cream-100 rounded-2xl p-3.5 border border-cream-200">
               <AvatarBadge id={avatar} size="lg" />
               <div className="flex-1 min-w-0">
-                <span className="label block">Your Character</span>
+                <span className="label block">{tr.yourCharacter}</span>
                 <p className="font-serif text-xl text-pine-800 truncate">{curAv.name}</p>
                 <p className="text-xs text-ink/60">{curAv.title}</p>
               </div>
@@ -164,13 +169,13 @@ export function PlayerApp({ pin }: { pin: string }) {
                 }}
                 className="btn bg-cream-200 hover:bg-gold-300 text-ink !px-3 !py-1.5 text-xs font-bold"
               >
-                🎲 Random
+                {tr.randomBtn}
               </button>
             </div>
 
             {/* 20 Cartoon Avatars Grid */}
             <div>
-              <span className="label block mb-2">Pick your cartoon avatar (20 characters)</span>
+              <span className="label block mb-2">{tr.pickAvatar} (20)</span>
               <div className="grid grid-cols-5 gap-2 max-h-56 overflow-y-auto p-1">
                 {AVATARS.map((av) => {
                   const active = av.id === avatar;
@@ -196,18 +201,18 @@ export function PlayerApp({ pin }: { pin: string }) {
             </div>
 
             <label className="block">
-              <span className="label">Your nickname</span>
+              <span className="label">{tr.yourName}</span>
               <input
                 className="input mt-1 text-xl font-semibold"
                 autoFocus
                 maxLength={24}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="e.g. Jingle Jess"
+                placeholder="e.g. Alex"
               />
             </label>
             <button className="btn btn-gold w-full text-lg py-3.5 shadow-lg" disabled={!name.trim()}>
-              Join the Lobby ▶
+              {tr.joinGameBtn}
             </button>
           </div>
         </form>
@@ -223,7 +228,7 @@ export function PlayerApp({ pin }: { pin: string }) {
       <Stage theme={meta.theme} className="grid place-items-center p-6">
         <div className="w-full max-w-sm text-center">
           <AvatarBadge id={avatar} size="xl" className="mx-auto mb-3" />
-          <h2 className="font-serif text-3xl">Pick your team</h2>
+          <h2 className="font-serif text-3xl">{tr.pickYourTeam}</h2>
           <div className="mt-6 space-y-3">
             {state.teams.map((t, i) => (
               <button
@@ -270,7 +275,7 @@ export function PlayerApp({ pin }: { pin: string }) {
       </span>
     </div>
   );
-  const wait = (title: string, sub = "Eyes on the big screen 👀") => (
+  const wait = (title: string, sub = tr.eyesOnScreen) => (
     <div className="flex-1 grid place-items-center p-8 text-center">
       <div className="flex flex-col items-center">
         <AvatarBadge id={me?.avatar || avatar} size="xl" className="mb-4" />
@@ -281,8 +286,8 @@ export function PlayerApp({ pin }: { pin: string }) {
   );
 
   let body: React.ReactNode;
-  if (!state || !me) body = wait("Connecting…", "Hang tight, the host's screen is waking up.");
-  else if (state.phase === "lobby") body = wait("You're in! 🎉", "Look for your character on the big screen!");
+  if (!state || !me) body = wait(tr.connecting, tr.eyesOnScreen);
+  else if (state.phase === "lobby") body = wait(tr.youreIn, tr.eyesOnScreen);
   else if (state.phase === "end") {
     const list = state.teamsMode
       ? state.teams.map((t, i) => ({ k: String(i), s: t.score }))
@@ -297,6 +302,7 @@ export function PlayerApp({ pin }: { pin: string }) {
         rank={Math.max(1, rank)}
         score={myFinalScore}
         gameTitle={state.title}
+        lang={activeLang}
       />
     );
   } else if (state.format === "mc" && state.mc) {
@@ -305,7 +311,7 @@ export function PlayerApp({ pin }: { pin: string }) {
     if (state.phase === "q") {
       const left = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
       body = answered ? (
-        wait("Answer locked in ✓", "Let's see if you're right…")
+        wait(tr.answerLocked, tr.seeIfRight)
       ) : (
         <div className="flex-1 flex flex-col p-3 gap-3">
           <p className="text-center text-cream-200">

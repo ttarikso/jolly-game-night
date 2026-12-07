@@ -3,10 +3,13 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { RiArrowRightLine, RiGamepadLine } from "@remixicon/react";
-import { Logo, Stage } from "@/components/ui";
+import { LangSwitch, Logo, Stage } from "@/components/ui";
+import { t, useLang } from "@/lib/i18n";
 
 export default function Join() {
   const r = useRouter();
+  const [lang] = useLang();
+  const tr = t(lang);
   const [pin, setPin] = useState("");
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
@@ -20,25 +23,28 @@ export default function Join() {
       const res = await fetch(`/api/rooms/${p}`);
       setBusy(false);
       if (!res.ok) {
-        setErr((await res.json()).error || "No game with that PIN.");
+        setErr(tr.noGamePin);
         return;
       }
       r.push(`/j/${p}`);
     } catch {
       setBusy(false);
-      setErr("Connection error. Please try again.");
+      setErr(tr.noGamePin);
     }
   }
 
   return (
     <Stage className="grid place-items-center p-6">
+      <div className="fixed top-3 right-3 z-20">
+        <LangSwitch compact />
+      </div>
       <form onSubmit={go} className="w-full max-w-sm text-center">
         <Link href="/" className="inline-block">
           <Logo size="md" />
         </Link>
         <div className="card p-6 mt-8 space-y-4">
           <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-pine-700">
-            <RiGamepadLine className="size-4" /> Enter 6-Digit Game PIN
+            <RiGamepadLine className="size-4" /> {tr.enterPinHeading}
           </div>
           <input
             className="input text-center font-block text-3xl tracking-[.25em] py-3"
@@ -63,13 +69,13 @@ export default function Join() {
             disabled={busy || !pin.trim()}
             className="btn btn-gold w-full h-11 text-base"
           >
-            {busy ? "Joining…" : "Enter Game Lobby"}
+            {busy ? tr.joining : tr.enterLobbyBtn}
             {!busy && <RiArrowRightLine className="size-4" />}
           </button>
         </div>
         <p className="mt-5 text-sm text-cream-200/75">
           <Link href="/" className="underline hover:text-gold-300 transition">
-            ← Back to Home
+            {tr.backHome}
           </Link>
         </p>
       </form>

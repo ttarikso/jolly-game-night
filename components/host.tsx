@@ -5,6 +5,7 @@ import type { Game, McData, BoardData, TopData, BuzzerData } from "@/lib/types";
 import type { PPlayer } from "@/lib/protocol";
 import { TEAM_COLORS } from "@/lib/protocol";
 import { AvatarBadge } from "@/lib/avatars";
+import { t, useLang } from "@/lib/i18n";
 import { OPTION_STYLE } from "./ui";
 
 const name = (st: HostState, pid?: string) => (pid && st.players[pid]?.name) || "";
@@ -248,13 +249,15 @@ export function TopStage({ st, data, onReveal, onStrike, onBank, onNext, onReope
 
 // ------------------------------------------------------------------ scoreboard + podium
 export function Scoreboard({ st, players, onAdjust, step }: { st: HostState; players: PPlayer[]; onAdjust: (k: "team" | "player", key: number | string, pts: number) => void; step: number }) {
+  const [lang] = useLang();
+  const tr = t(lang);
   const rows = st.teamsMode
     ? st.teams.map((t, i) => ({ key: i as number | string, label: t.name, score: t.score, color: TEAM_COLORS[i], avatar: undefined as string | undefined, sub: players.filter((p) => p.team === i).length + " players" }))
     : players.slice().sort((a, b) => b.score - a.score).slice(0, 12).map((p) => ({ key: p.id as number | string, label: p.name, score: p.score, color: "", avatar: p.avatar, sub: "" }));
   return (
     <aside className="rounded-2xl bg-black/25 border border-white/10 p-4 self-start lg:mt-10">
-      <h3 className="label !text-gold-300 mb-3">Scores</h3>
-      {rows.length === 0 && <p className="text-sm text-cream-200/70">No players yet. Share the PIN!</p>}
+      <h3 className="label !text-gold-300 mb-3">{tr.scores}</h3>
+      {rows.length === 0 && <p className="text-sm text-cream-200/70">{tr.noPlayersYet}</p>}
       <ul className="space-y-2">
         {rows.map((r) => (
           <li key={r.key} className="rounded-xl bg-white/5 px-3 py-2">
@@ -291,6 +294,8 @@ export function Podium({
   onAgain: () => void;
   onSwitchGame?: () => void;
 }) {
+  const [lang] = useLang();
+  const tr = t(lang);
   const list = st.teamsMode
     ? st.teams.map((t, i) => ({ k: String(i), label: t.name, score: t.score, avatar: undefined as string | undefined }))
     : Object.values(st.players).map((p) => ({ k: p.id, label: p.name, score: p.score, avatar: p.avatar }));
@@ -308,7 +313,7 @@ export function Podium({
     ) : <div />;
   return (
     <div className="flex-1 flex flex-col items-center justify-center p-8">
-      <p className="font-script text-5xl text-gold-400">And the winner is…</p>
+      <p className="font-script text-5xl text-gold-400">{tr.andWinnerIs}</p>
       <h2 className="font-display text-6xl mt-2" data-testid="winner">{a ? a.label : "Everyone!"}</h2>
       <div className="grid grid-cols-3 gap-4 items-end mt-10">
         {col(b, "h-28", "🥈", ".2s")}{col(a, "h-44", "🏆", "0s")}{col(c, "h-20", "🥉", ".4s")}
@@ -316,11 +321,11 @@ export function Podium({
       <div className="flex flex-wrap justify-center gap-3 mt-10">
         {onSwitchGame && (
           <button className="btn btn-gold text-base px-7 shadow-xl" onClick={onSwitchGame}>
-            🎮 Play Another Game (Same Room)
+            {tr.playAnotherSameRoom}
           </button>
         )}
-        <button className="btn btn-ghost" onClick={onAgain}>New PIN</button>
-        <a className="btn btn-ghost" href="/dashboard">My Studio</a>
+        <button className="btn btn-ghost" onClick={onAgain}>{tr.newPin}</button>
+        <a className="btn btn-ghost" href="/dashboard">{tr.myStudio}</a>
       </div>
       <p className="mt-4 text-sm text-cream-200/60">{game.title}</p>
     </div>

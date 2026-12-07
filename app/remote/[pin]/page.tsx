@@ -5,11 +5,14 @@ import { Logo, Stage } from "@/components/ui";
 import { openRoom, Room } from "@/lib/realtime";
 import type { PublicState, RemoteAction, ToPlayer } from "@/lib/protocol";
 import { FORMAT_INFO } from "@/lib/types";
+import { t, useLang } from "@/lib/i18n";
 
 function RemoteInner({ pin }: { pin: string }) {
+  const [savedLang] = useLang();
   const sp = useSearchParams();
   const token = sp.get("t") || "";
   const [state, setState] = useState<PublicState | null>(null);
+  const tr = t(state?.lang || savedLang);
   const [flash, setFlash] = useState("");
   const room = useRef<Room | null>(null);
 
@@ -37,8 +40,8 @@ function RemoteInner({ pin }: { pin: string }) {
     return (
       <Stage className="grid place-items-center p-6 text-center">
         <div className="card p-6 max-w-sm space-y-2">
-          <p className="font-display text-2xl text-pine-900">Missing Remote Token</p>
-          <p className="text-sm text-ink/70">Scan the private Remote QR code from the Host TV screen to connect.</p>
+          <p className="font-display text-2xl text-pine-900">{tr.missingTokenTitle}</p>
+          <p className="text-sm text-ink/70">{tr.missingTokenSub}</p>
         </div>
       </Stage>
     );
@@ -63,7 +66,7 @@ function RemoteInner({ pin }: { pin: string }) {
         <div className="flex-1 grid place-items-center text-center p-6">
           <div className="space-y-2">
             <p className="text-4xl">📱</p>
-            <p className="font-serif text-2xl">Connecting to TV…</p>
+            <p className="font-serif text-2xl">{tr.connectingTv}</p>
             <p className="text-xs text-cream-200/75">Make sure the Host screen is open for PIN {pin}.</p>
           </div>
         </div>
@@ -82,9 +85,9 @@ function RemoteInner({ pin }: { pin: string }) {
             <h1 className="font-display text-2xl text-white leading-tight">{state.title}</h1>
             <p className="text-xs text-cream-100/80">
               {phase === "lobby"
-                ? "In Lobby — ready to start!"
+                ? tr.inLobbyReady
                 : phase === "end"
-                ? "Final Podium!"
+                ? tr.finalPodium
                 : state.label || `Phase: ${phase}`}
             </p>
             {state.mc && phase === "q" && (
@@ -128,10 +131,10 @@ function RemoteInner({ pin }: { pin: string }) {
           <div className="space-y-3 my-auto">
             {phase === "lobby" && (
               <button
-                onClick={() => send("start", "Started game")}
+                onClick={() => send("start", "Started")}
                 className="btn btn-gold w-full text-xl py-5 shadow-xl"
               >
-                ▶ Start the Game
+                {tr.startGame}
               </button>
             )}
 
@@ -265,7 +268,7 @@ function RemoteInner({ pin }: { pin: string }) {
               }}
               className="btn btn-ghost w-full text-xs !py-2.5 text-cream-200/70"
             >
-              🏁 Finish Game &amp; Show Podium
+              {tr.finishShowPodium}
             </button>
           )}
         </div>

@@ -1,8 +1,9 @@
 "use client";
 import { useState } from "react";
 import { AvatarBadge } from "@/lib/avatars";
+import { t, useLang, type Lang } from "@/lib/i18n";
 
-function parseTitles(gameTitle: string): { topLabel: string; gameLabel: string } {
+function parseTitles(gameTitle: string, defaultTop: string): { topLabel: string; gameLabel: string } {
   const parts = gameTitle
     .split(" · ")
     .map((s) => s.trim())
@@ -14,7 +15,7 @@ function parseTitles(gameTitle: string): { topLabel: string; gameLabel: string }
     };
   }
   return {
-    topLabel: "CHRISTMAS GAME NIGHT",
+    topLabel: defaultTop,
     gameLabel: gameTitle.trim().slice(0, 36) || "Christmas Party Game",
   };
 }
@@ -25,15 +26,20 @@ export function WinnerCard({
   rank,
   score,
   gameTitle,
+  lang: propLang,
 }: {
   name: string;
   avatar?: string;
   rank: number;
   score: number;
   gameTitle: string;
+  lang?: Lang;
 }) {
+  const [savedLang] = useLang();
+  const activeLang = propLang || savedLang;
+  const tr = t(activeLang);
   const [saving, setSaving] = useState(false);
-  const { topLabel, gameLabel } = parseTitles(gameTitle);
+  const { topLabel, gameLabel } = parseTitles(gameTitle, tr.defaultTopLabel);
 
   async function saveCard() {
     setSaving(true);
@@ -137,13 +143,17 @@ export function WinnerCard({
 
       // Main Headline
       g.fillStyle = "#FFFBF3";
-      g.font = `800 80px ${resolvedFont}`;
-      g.fillText(rank === 1 ? "CHRISTMAS CHAMPION!" : `FINISHED #${rank}!`, W / 2, 710);
+      g.font = `800 76px ${resolvedFont}`;
+      g.fillText(
+        rank === 1 ? tr.championHeadline : tr.finishedRank.replace("{rank}", String(rank)),
+        W / 2,
+        710
+      );
 
       // Sub-label
       g.fillStyle = "#F0C96E";
       g.font = `600 30px ${resolvedFont}`;
-      g.fillText(rank === 1 ? "OFFICIAL PARTY WINNER" : "OFFICIAL PARTY LEADERBOARD", W / 2, 785);
+      g.fillText(rank === 1 ? tr.officialWinner : tr.officialLeaderboard, W / 2, 785);
 
       // Cream Center Score Card
       g.save();
@@ -232,7 +242,7 @@ export function WinnerCard({
         </div>
         <p className="text-4xl">{rank === 1 ? "🏆" : rank === 2 ? "🥈" : rank === 3 ? "🥉" : "🎄"}</p>
         <h2 className="font-extrabold text-3xl text-white mt-2 tracking-tight">
-          {rank === 1 ? "You Won!" : `You Finished #${rank}`}
+          {rank === 1 ? tr.youWon : tr.youFinished.replace("{rank}", String(rank))}
         </h2>
         <p className="font-extrabold text-4xl text-gold-300 mt-1">{score.toLocaleString()} pts</p>
         <p className="text-xs text-cream-200/80 mt-1.5 font-semibold">{gameLabel}</p>
@@ -243,7 +253,7 @@ export function WinnerCard({
           disabled={saving}
           className="btn btn-gold w-full text-sm mt-6 shadow-lg"
         >
-          {saving ? "Preparing 9:16 Story Card…" : "📸 Save / Share Story Card"}
+          {saving ? tr.preparingCard : tr.saveShareStory}
         </button>
       </div>
     </div>

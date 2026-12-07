@@ -1,78 +1,65 @@
+"use client";
 import Link from "next/link";
 import { RiKey2Line, RiTv2Line, RiEdit2Line } from "@remixicon/react";
 import { Header, Stage } from "@/components/ui";
 import { NetflixGameRow } from "@/components/NetflixGameRow";
 import { BRAND } from "@/lib/brand";
-
-const STEPS = [
-  {
-    icon: RiKey2Line,
-    step: "01",
-    title: "Activate Etsy Order",
-    desc: "Enter your Etsy order number once to unlock all 9 games & 17 packs.",
-  },
-  {
-    icon: RiEdit2Line,
-    step: "02",
-    title: "Pick or Customize",
-    desc: "Play any ready pack right away or edit questions with 1 click.",
-  },
-  {
-    icon: RiTv2Line,
-    step: "03",
-    title: "Play Live on TV",
-    desc: "Display on TV or Zoom — guests scan the QR code from their phone.",
-  },
-];
+import { t, useLang } from "@/lib/i18n";
 
 export default function Home() {
+  const [lang] = useLang();
+  const tr = t(lang);
+
+  const steps = [
+    { icon: RiKey2Line, title: tr.step1Title, desc: tr.step1Desc },
+    { icon: RiEdit2Line, title: tr.step2Title, desc: tr.step2Desc },
+    { icon: RiTv2Line, title: tr.step3Title, desc: tr.step3Desc },
+  ];
+
   return (
     <Stage theme="pine">
-      {/* Ultra-Clean Netflix-Inspired Single Top Bar */}
       <Header
         right={
           <>
             <Link
               href="/"
-              className="hidden md:inline-flex px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-white/12 text-white"
+              className="hidden md:inline-flex px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-white/12 text-white whitespace-nowrap"
             >
-              Games
+              {tr.navGames}
             </Link>
             <Link
               href="/demo"
               className="px-2.5 sm:px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold text-cream-100/80 hover:text-white hover:bg-white/10 transition whitespace-nowrap"
             >
-              Demo
+              {tr.navDemo}
             </Link>
             <Link
               href="/join"
               className="px-2.5 sm:px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold text-cream-100/80 hover:text-white hover:bg-white/10 transition whitespace-nowrap"
             >
-              Join
+              {tr.navJoin}
             </Link>
             <Link
               href="/redeem"
               className="hidden sm:inline-flex px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold text-cream-100/80 hover:text-white hover:bg-white/10 transition whitespace-nowrap"
             >
-              Activate
+              {tr.navActivate}
             </Link>
             <Link
               href="/dashboard"
               className="btn btn-gold text-xs sm:text-sm !px-3.5 sm:!px-4 !py-1.5 shadow-sm whitespace-nowrap"
             >
-              Studio
+              {tr.navStudio}
             </Link>
           </>
         }
       />
 
-      {/* Netflix-Style Expanding Poster Row Hero */}
       <NetflixGameRow />
 
-      {/* Compact 3-Step Strip + Footer */}
       <section className="max-w-[1360px] mx-auto px-4 sm:px-8 pb-16">
         <div className="grid md:grid-cols-3 gap-4">
-          {STEPS.map((s) => {
+          {steps.map((s) => {
             const Icon = s.icon;
             return (
               <div
@@ -92,7 +79,7 @@ export default function Home() {
         </div>
 
         <footer className="mt-12 pt-6 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs text-cream-200/55">
-          <span>© {new Date().getFullYear()} {BRAND.name} · 9 Live Christmas Games</span>
+          <span>© {new Date().getFullYear()} {BRAND.name} · {tr.footerGames}</span>
           <a className="underline hover:text-gold-300 transition" href={BRAND.etsyShop} target="_blank" rel="noreferrer">
             {BRAND.shop} on Etsy
           </a>
