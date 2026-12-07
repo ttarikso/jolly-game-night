@@ -95,8 +95,7 @@ export default function HostPage({ params }: { params: Promise<{ id: string }> }
   const [qr, setQr] = useState("");
   const [muted, setMute] = useState(false);
   const [musicOn, setMusicOn] = useState(false);
-  const [showRemote, setShowRemote] = useState(false);
-  const [showSwitch, setShowSwitch] = useState(false);
+  const [modal, setModal] = useState<"remote" | "switch" | null>(null);
   const [now, setNow] = useState(Date.now());
   const room = useRef<Room | null>(null);
   const autoRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -538,7 +537,7 @@ export default function HostPage({ params }: { params: Promise<{ id: string }> }
     room.current?.close(); room.current = null; setSt(null);
   }
   function switchGameInRoom(nextGame: Game, keepScores: boolean) {
-    setShowSwitch(false);
+    setModal(null);
     const cur = stRef.current;
     if (!cur) return;
     const nextTeamsMode = nextGame.format === "top" ? true : nextGame.teams;
@@ -666,15 +665,15 @@ export default function HostPage({ params }: { params: Promise<{ id: string }> }
       </button>
       <button
         className="btn btn-ghost !px-3 !py-1.5"
-        title="Control TV from your phone"
-        onClick={() => setShowRemote(true)}
+        title="Host with Your Phone (Host-only remote)"
+        onClick={() => setModal((m) => (m === "remote" ? null : "remote"))}
       >
-        📱 Remote
+        📱 Host with Your Phone
       </button>
       <button
         className="btn btn-ghost !px-3 !py-1.5"
         title="Switch to another game on this same PIN"
-        onClick={() => setShowSwitch(true)}
+        onClick={() => setModal((m) => (m === "switch" ? null : "switch"))}
       >
         🎮 Switch
       </button>
@@ -700,17 +699,17 @@ export default function HostPage({ params }: { params: Promise<{ id: string }> }
   return (
     <Stage theme={game.theme} className="flex flex-col">
       {toolbar}
-      {showRemote && st.remoteToken && (
+      {modal === "remote" && st.remoteToken && (
         <RemoteModal
           url={`${siteUrl()}/remote/${st.pin}?t=${st.remoteToken}`}
-          onClose={() => setShowRemote(false)}
+          onClose={() => setModal(null)}
         />
       )}
-      {showSwitch && (
+      {modal === "switch" && (
         <SwitchGameModal
           currentId={game.id}
           onPickGame={switchGameInRoom}
-          onClose={() => setShowSwitch(false)}
+          onClose={() => setModal(null)}
         />
       )}
       {st.autoNext && inGame && (
@@ -723,7 +722,7 @@ export default function HostPage({ params }: { params: Promise<{ id: string }> }
         <Lobby st={st} game={game} qr={qr} joinUrl={joinUrl} players={players}
           onTeams={(teams) => patch({ teams })} onStart={startGame} />
       )}
-      {st.phase === "end" && <Podium st={st} game={game} onAgain={resetAll} onSwitchGame={() => setShowSwitch(true)} />}
+      {st.phase === "end" && <Podium st={st} game={game} onAgain={resetAll} onSwitchGame={() => setModal("switch")} />}
       {st.phase !== "lobby" && st.phase !== "end" && (
         <div className="flex-1 grid lg:grid-cols-[1fr_18rem] gap-4 p-4 pt-4">
           <div className="min-w-0">

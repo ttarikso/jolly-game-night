@@ -1058,7 +1058,6 @@ input[type="search"]::-webkit-search-cancel-button {
   position: relative;
   overflow-x: hidden;
 }
-.stage > * { position: relative; }
 
 .card {
   background: #FFFFFF;

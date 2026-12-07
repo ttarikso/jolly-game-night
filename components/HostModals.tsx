@@ -1,9 +1,42 @@
 "use client";
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import QRCode from "qrcode";
 import { api } from "@/lib/realtime";
 import { TEMPLATES } from "@/lib/templates";
 import { FORMAT_INFO, Format, Game } from "@/lib/types";
+
+function ModalOverlay({ onClose, children }: { onClose: () => void; children: React.ReactNode }) {
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [onClose]);
+
+  if (!mounted) return null;
+
+  return createPortal(
+    <div
+      className="fixed inset-0 z-[100] bg-black/75 grid place-items-center p-4 overflow-y-auto"
+      role="dialog"
+      aria-modal="true"
+      onClick={onClose}
+    >
+      {children}
+    </div>,
+    document.body
+  );
+}
 
 export function RemoteModal({
   url,
@@ -26,19 +59,27 @@ export function RemoteModal({
   }, [url]);
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm grid place-items-center p-4" onClick={onClose}>
-      <div className="card p-6 max-w-sm w-full text-center space-y-4" onClick={(e) => e.stopPropagation()}>
+    <ModalOverlay onClose={onClose}>
+      <div className="card p-6 max-w-sm w-full text-center space-y-4 shadow-2xl" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between">
-          <span className="label !text-cran-600">📱 Host Phone Remote</span>
-          <button onClick={onClose} className="w-8 h-8 rounded-full bg-cream-200 text-ink font-bold text-sm">
+          <span className="label !text-cran-600">📱 Host with Your Phone</span>
+          <button
+            type="button"
+            aria-label="Close"
+            onClick={onClose}
+            className="w-8 h-8 rounded-full bg-cream-200 hover:bg-cream-300 text-ink font-bold text-sm transition"
+          >
             ✕
           </button>
         </div>
-        <h3 className="font-display text-2xl text-pine-900">Control TV From Your Phone</h3>
+        <h3 className="font-display text-2xl text-pine-900">Host-Only Phone Remote</h3>
+        <div className="rounded-xl bg-cran-600/10 border border-cran-600/30 px-3.5 py-2.5 text-xs text-cran-700 font-semibold leading-relaxed">
+          ⚠️ <b>For the Host ONLY!</b> Only the host should scan this private QR code. Players should join with the 6-digit Game PIN, not this code.
+        </div>
         <p className="text-xs text-ink/70">
-          Scan this private QR with the <b>host&apos;s phone</b> to tap Next, Reveal, Strike, or Draw Bingo from the couch. Players cannot access this link.
+          Control Next, Reveal, Strike, and Bingo Draw right from your own phone on the couch.
         </p>
-        {qr && <img src={qr} alt="Host remote QR" className="mx-auto w-52 h-52 rounded-xl border border-cream-200" />}
+        {qr && <img src={qr} alt="Host-only remote QR" className="mx-auto w-52 h-52 rounded-xl border border-cream-200" />}
         <button
           type="button"
           className="btn btn-gold w-full text-sm"
@@ -48,10 +89,10 @@ export function RemoteModal({
             setTimeout(() => setCopied(false), 1800);
           }}
         >
-          {copied ? "✓ Private Remote Link Copied!" : "Copy Private Remote Link"}
+          {copied ? "✓ Host Remote Link Copied!" : "Copy Private Host Link"}
         </button>
       </div>
-    </div>
+    </ModalOverlay>
   );
 }
 
@@ -105,9 +146,9 @@ export function SwitchGameModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm grid place-items-center p-4" onClick={onClose}>
+    <ModalOverlay onClose={onClose}>
       <div
-        className="card p-6 max-w-2xl w-full max-h-[86vh] overflow-y-auto space-y-5"
+        className="card p-6 max-w-2xl w-full max-h-[86vh] overflow-y-auto space-y-5 shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-3">
@@ -117,7 +158,12 @@ export function SwitchGameModal({
               Play Another Game With Everyone
             </h3>
           </div>
-          <button onClick={onClose} className="w-8 h-8 rounded-full bg-cream-200 text-ink font-bold text-sm shrink-0">
+          <button
+            type="button"
+            aria-label="Close"
+            onClick={onClose}
+            className="w-8 h-8 rounded-full bg-cream-200 hover:bg-cream-300 text-ink font-bold text-sm shrink-0 transition"
+          >
             ✕
           </button>
         </div>
@@ -177,6 +223,6 @@ export function SwitchGameModal({
           </div>
         </div>
       </div>
-    </div>
+    </ModalOverlay>
   );
 }

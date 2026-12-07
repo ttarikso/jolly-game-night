@@ -22,7 +22,6 @@ body { background: #06201A; color: #FBF3E4; -webkit-tap-highlight-color: transpa
     radial-gradient(ellipse 120% 90% at 50% 40%, var(--bg1), var(--bg2) 75%);
   position: relative; overflow: hidden;
 }
-.stage > * { position: relative; }
 
 .card { background: #FFFBF3; color: #1F1B16; border-radius: 1.25rem; box-shadow: 0 10px 30px rgba(0,0,0,.25); }
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; border-radius: 999px; font-weight: 700; padding: .7rem 1.4rem; transition: transform .08s ease, filter .15s; }
