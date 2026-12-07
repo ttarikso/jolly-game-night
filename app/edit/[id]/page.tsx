@@ -16,19 +16,17 @@ import type {
   PriceData,
 } from "@/lib/types";
 import { FORMAT_INFO } from "@/lib/types";
+import { useLang } from "@/lib/i18n";
+import { tx } from "@/lib/i18n-extra";
 import { McEditor, BoardEditor, TopEditor, BuzzerEditor } from "@/components/editors";
 import { BingoEditor, MostLikelyEditor, ImpostorEditor, WheelEditor, PriceEditor } from "@/components/new-editors";
 
-const THEMES = [
-  ["pine", "🌲 Pine Forest Green"],
-  ["cranberry", "🎅 Santa Suit Red"],
-  ["midnight", "🎄 Holly Green & Berry"],
-  ["burgundy", "🍷 Velvet Christmas Red"],
-  ["teal", "🌿 Evergreen & Gold"],
-];
+const THEME_KEYS = ["pine", "cranberry", "midnight", "burgundy", "teal"] as const;
 
 export default function EditPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
+  const [lang] = useLang();
+  const ex = tx(lang);
   const [g, setG] = useState<Game | null>(null);
   const [status, setStatus] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const [err, setErr] = useState("");
@@ -73,23 +71,23 @@ export default function EditPage({ params }: { params: Promise<{ id: string }> }
   return (
     <Stage theme={g.theme}>
       <Header right={<>
-        <span className="text-sm text-cream-200/80 mr-2" aria-live="polite">{status === "saving" ? "Saving…" : status === "saved" ? "✓ Saved" : status === "error" ? "Not saved!" : ""}</span>
-        <Link href="/dashboard" className="btn btn-ghost">My games</Link>
-        <Link href={`/host/${g.id}`} onClick={() => save()} className="btn btn-gold">▶ Play live</Link>
+        <span className="text-sm text-cream-200/80 mr-2" aria-live="polite">{status === "saving" ? ex.saving : status === "saved" ? ex.saved : status === "error" ? ex.notSaved : ""}</span>
+        <Link href="/dashboard" className="btn btn-ghost">{ex.myGames}</Link>
+        <Link href={`/host/${g.id}`} onClick={() => save()} className="btn btn-gold">{ex.playLive}</Link>
       </>} />
-      <main className="max-w-5xl mx-auto px-5 pb-32">
+      <main className="max-w-5xl mx-auto px-5 pb-32 pt-5">
         <div className="card p-5 grid md:grid-cols-[1fr_auto_auto] gap-4 items-end">
-          <label className="block"><span className="label">{FORMAT_INFO[g.format].name} · Game title</span>
+          <label className="block"><span className="label">{ex.games[g.format]?.short || FORMAT_INFO[g.format].name} · {ex.gameTitleSuffix}</span>
             <input className="input mt-1 text-xl font-serif" value={g.title} onChange={(e) => update({ title: e.target.value })} /></label>
-          <label className="block"><span className="label">Colour theme</span>
+          <label className="block"><span className="label">{ex.colourTheme}</span>
             <select className="input mt-1" value={g.theme} onChange={(e) => update({ theme: e.target.value })}>
-              {THEMES.map(([v, n]) => <option key={v} value={v}>{n}</option>)}
+              {THEME_KEYS.map((v) => <option key={v} value={v}>{ex.themes[v]}</option>)}
             </select></label>
           {g.format === "board" || g.format === "buzzer" || g.format === "wheel" ? (
             <label className="flex items-center gap-2 pb-3 text-ink font-semibold">
-              <input type="checkbox" className="w-5 h-5 accent-cran-600" checked={g.teams} onChange={(e) => update({ teams: e.target.checked })} /> Play in teams
+              <input type="checkbox" className="w-5 h-5 accent-cran-600" checked={g.teams} onChange={(e) => update({ teams: e.target.checked })} /> {ex.playInTeams}
             </label>
-          ) : <span className="text-sm text-ink/60 pb-3">{g.format === "top" ? "Always played in teams" : "Everyone plays individually"}</span>}
+          ) : <span className="text-sm text-ink/60 pb-3">{g.format === "top" ? ex.alwaysTeams : ex.playsIndividually}</span>}
         </div>
         <div className="mt-6">
           {g.format === "mc" && <McEditor data={g.data as McData} onChange={setData} />}

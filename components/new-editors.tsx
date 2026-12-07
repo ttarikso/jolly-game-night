@@ -1,28 +1,30 @@
 "use client";
 import type { BingoData, MostLikelyData, ImpostorData, WheelData, PriceData } from "@/lib/types";
-import {
-  generateBingoItems,
-  generateMostLikelyPrompts,
-  generateImpostorWords,
-  generateWheelPuzzles,
-  generatePriceItems,
-} from "@/lib/new-games-data";
+import { useLang } from "@/lib/i18n";
+import { tx } from "@/lib/i18n-extra";
+import { generateLocalizedGameData } from "@/lib/i18n-content";
 
 export function BingoEditor({ data, onChange }: { data: BingoData; onChange: (d: BingoData) => void }) {
+  const [lang] = useLang();
+  const ex = tx(lang);
   const items = data.items || [];
   const set = (list: BingoData["items"]) => onChange({ items: list });
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-cream-200/85 text-sm">
-          {items.length} Bingo tiles · At least 24 needed so every phone gets a unique 5×5 card.
+          {ex.bingoInfo.replace("{n}", String(items.length))}
         </p>
         <div className="flex gap-2">
           <button type="button" className="btn btn-gold text-sm" onClick={() => set([...items, { emoji: "🎄", label: "" }])}>
-            + Add tile
+            {ex.addTile}
           </button>
-          <button type="button" className="btn btn-ghost text-sm" onClick={() => set(generateBingoItems(32))}>
-            🎲 Reset to 32 Holiday Tiles
+          <button
+            type="button"
+            className="btn btn-ghost text-sm"
+            onClick={() => set((generateLocalizedGameData(lang, "bingo", "mix", 32) as BingoData).items)}
+          >
+            {ex.resetTiles}
           </button>
         </div>
       </div>
@@ -37,7 +39,7 @@ export function BingoEditor({ data, onChange }: { data: BingoData; onChange: (d:
             <input
               className="input flex-1 !py-1.5 text-sm font-semibold"
               value={it.label}
-              placeholder="Tile name"
+              placeholder={ex.tileNamePh}
               onChange={(e) => set(items.map((x, k) => (k === i ? { ...x, label: e.target.value } : x)))}
             />
             <button
@@ -56,24 +58,32 @@ export function BingoEditor({ data, onChange }: { data: BingoData; onChange: (d:
 }
 
 export function MostLikelyEditor({ data, onChange }: { data: MostLikelyData; onChange: (d: MostLikelyData) => void }) {
+  const [lang] = useLang();
+  const ex = tx(lang);
   const prompts = data.prompts || [];
   const set = (list: MostLikelyData["prompts"]) => onChange({ prompts: list });
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-cream-200/85 text-sm">
-          {prompts.length} prompts · Everyone votes for a player in the room on their phone!
+          {ex.promptsInfo.replace("{n}", String(prompts.length))}
         </p>
         <div className="flex gap-2">
-          <button type="button" className="btn btn-gold text-sm" onClick={() => set([...prompts, { text: "Who is most likely to…", time: 30 }])}>
-            + Add prompt
+          <button type="button" className="btn btn-gold text-sm" onClick={() => set([...prompts, { text: "", time: 30 }])}>
+            {ex.addPrompt}
           </button>
           <button
             type="button"
             className="btn btn-cran text-sm"
-            onClick={() => set([...prompts, ...generateMostLikelyPrompts(5, prompts.map((p) => p.text))])}
+            onClick={() => {
+              const seen = new Set(prompts.map((p) => p.text.toLowerCase()));
+              const fresh = (generateLocalizedGameData(lang, "mostlikely", "mix", 20) as MostLikelyData).prompts
+                .filter((p) => !seen.has(p.text.toLowerCase()))
+                .slice(0, 5);
+              set([...prompts, ...fresh]);
+            }}
           >
-            ✨ + Generate 5
+            {ex.genMore.replace("{n}", "5")}
           </button>
         </div>
       </div>
@@ -102,24 +112,32 @@ export function MostLikelyEditor({ data, onChange }: { data: MostLikelyData; onC
 }
 
 export function ImpostorEditor({ data, onChange }: { data: ImpostorData; onChange: (d: ImpostorData) => void }) {
+  const [lang] = useLang();
+  const ex = tx(lang);
   const words = data.words || [];
   const set = (list: ImpostorData["words"]) => onChange({ words: list });
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-cream-200/85 text-sm">
-          {words.length} secret words · All players see the word except 1 hidden Secret Grinch!
+          {ex.wordsInfo.replace("{n}", String(words.length))}
         </p>
         <div className="flex gap-2">
-          <button type="button" className="btn btn-gold text-sm" onClick={() => set([...words, { word: "", category: "Christmas" }])}>
-            + Add word
+          <button type="button" className="btn btn-gold text-sm" onClick={() => set([...words, { word: "", category: "" }])}>
+            {ex.addWord}
           </button>
           <button
             type="button"
             className="btn btn-cran text-sm"
-            onClick={() => set([...words, ...generateImpostorWords(5, words.map((w) => w.word))])}
+            onClick={() => {
+              const seen = new Set(words.map((w) => w.word.toLowerCase()));
+              const fresh = (generateLocalizedGameData(lang, "impostor", "mix", 20) as ImpostorData).words
+                .filter((w) => !seen.has(w.word.toLowerCase()))
+                .slice(0, 5);
+              set([...words, ...fresh]);
+            }}
           >
-            ✨ + Generate 5
+            {ex.genMore.replace("{n}", "5")}
           </button>
         </div>
       </div>
@@ -129,13 +147,13 @@ export function ImpostorEditor({ data, onChange }: { data: ImpostorData; onChang
             <input
               className="input flex-1 font-serif font-semibold"
               value={w.word}
-              placeholder="Secret word"
+              placeholder={ex.secretWordPh}
               onChange={(e) => set(words.map((x, k) => (k === i ? { ...x, word: e.target.value } : x)))}
             />
             <input
               className="input !w-36 text-sm"
               value={w.category}
-              placeholder="Category"
+              placeholder={ex.categoryPh}
               onChange={(e) => set(words.map((x, k) => (k === i ? { ...x, category: e.target.value } : x)))}
             />
             <button
@@ -154,24 +172,32 @@ export function ImpostorEditor({ data, onChange }: { data: ImpostorData; onChang
 }
 
 export function WheelEditor({ data, onChange }: { data: WheelData; onChange: (d: WheelData) => void }) {
+  const [lang] = useLang();
+  const ex = tx(lang);
   const puzzles = data.puzzles || [];
   const set = (list: WheelData["puzzles"]) => onChange({ puzzles: list });
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-cream-200/85 text-sm">
-          {puzzles.length} puzzles · Spin the Holiday Wheel, reveal letters, and solve the phrase!
+          {ex.puzzlesInfo.replace("{n}", String(puzzles.length))}
         </p>
         <div className="flex gap-2">
-          <button type="button" className="btn btn-gold text-sm" onClick={() => set([...puzzles, { phrase: "", category: "Holiday Phrase" }])}>
-            + Add puzzle
+          <button type="button" className="btn btn-gold text-sm" onClick={() => set([...puzzles, { phrase: "", category: "" }])}>
+            {ex.addPuzzle}
           </button>
           <button
             type="button"
             className="btn btn-cran text-sm"
-            onClick={() => set([...puzzles, ...generateWheelPuzzles(4, puzzles.map((p) => p.phrase))])}
+            onClick={() => {
+              const seen = new Set(puzzles.map((p) => p.phrase.toLowerCase()));
+              const fresh = (generateLocalizedGameData(lang, "wheel", "mix", 16) as WheelData).puzzles
+                .filter((p) => !seen.has(p.phrase.toLowerCase()))
+                .slice(0, 4);
+              set([...puzzles, ...fresh]);
+            }}
           >
-            ✨ + Generate 4
+            {ex.genMore.replace("{n}", "4")}
           </button>
         </div>
       </div>
@@ -188,7 +214,7 @@ export function WheelEditor({ data, onChange }: { data: WheelData; onChange: (d:
             <input
               className="input !w-44 text-sm"
               value={p.category}
-              placeholder="Category"
+              placeholder={ex.categoryPh}
               onChange={(e) => set(puzzles.map((x, k) => (k === i ? { ...x, category: e.target.value } : x)))}
             />
             <button
@@ -207,24 +233,32 @@ export function WheelEditor({ data, onChange }: { data: WheelData; onChange: (d:
 }
 
 export function PriceEditor({ data, onChange }: { data: PriceData; onChange: (d: PriceData) => void }) {
+  const [lang] = useLang();
+  const ex = tx(lang);
   const items = data.items || [];
   const set = (list: PriceData["items"]) => onChange({ items: list });
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-cream-200/85 text-sm">
-          {items.length} holiday items · Players enter their price guess on their phone — closest wins!
+          {ex.priceInfo.replace("{n}", String(items.length))}
         </p>
         <div className="flex gap-2">
           <button type="button" className="btn btn-gold text-sm" onClick={() => set([...items, { emoji: "🎁", name: "", price: 25, hint: "" }])}>
-            + Add item
+            {ex.addItem}
           </button>
           <button
             type="button"
             className="btn btn-cran text-sm"
-            onClick={() => set([...items, ...generatePriceItems(5, items.map((x) => x.name))])}
+            onClick={() => {
+              const seen = new Set(items.map((x) => x.name.toLowerCase()));
+              const fresh = (generateLocalizedGameData(lang, "price", "mix", 20) as PriceData).items
+                .filter((x) => !seen.has(x.name.toLowerCase()))
+                .slice(0, 5);
+              set([...items, ...fresh]);
+            }}
           >
-            ✨ + Generate 5
+            {ex.genMore.replace("{n}", "5")}
           </button>
         </div>
       </div>
@@ -240,28 +274,29 @@ export function PriceEditor({ data, onChange }: { data: PriceData; onChange: (d:
               <input
                 className="input font-serif font-semibold"
                 value={it.name}
-                placeholder="Product name"
+                placeholder={ex.productNamePh}
                 onChange={(e) => set(items.map((x, k) => (k === i ? { ...x, name: e.target.value } : x)))}
               />
               <input
                 className="input !py-1 text-xs"
                 value={it.hint || ""}
-                placeholder="Short description / hint (optional)"
+                placeholder={ex.hintPh}
                 onChange={(e) => set(items.map((x, k) => (k === i ? { ...x, hint: e.target.value } : x)))}
               />
             </div>
-            <label className="block">
-              <span className="label">Price ($)</span>
+            <label className="relative block">
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 font-bold text-ink/60">$</span>
               <input
                 type="number"
-                className="input mt-0.5 font-mono font-bold"
+                min={1}
+                className="input !pl-7 font-block text-lg"
                 value={it.price}
-                onChange={(e) => set(items.map((x, k) => (k === i ? { ...x, price: Number(e.target.value) } : x)))}
+                onChange={(e) => set(items.map((x, k) => (k === i ? { ...x, price: Number(e.target.value) || 0 } : x)))}
               />
             </label>
             <button
               type="button"
-              className="w-9 h-9 rounded-full bg-cream-200 hover:bg-cran-600 hover:text-white text-ink font-bold"
+              className="w-9 h-9 rounded-full bg-cream-200 hover:bg-cran-600 hover:text-white text-ink font-bold shrink-0"
               onClick={() => set(items.filter((_, k) => k !== i))}
               aria-label="Delete"
             >

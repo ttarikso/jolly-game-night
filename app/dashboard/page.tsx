@@ -8,6 +8,7 @@ import { TEMPLATES } from "@/lib/templates";
 import { AVATARS, AvatarBadge } from "@/lib/avatars";
 import { FORMAT_INFO, Format } from "@/lib/types";
 import { LANGS, t, useLang } from "@/lib/i18n";
+import { tx } from "@/lib/i18n-extra";
 import { toast } from "@/components/base/toast/toast";
 
 type Row = { id: string; title: string; format: Format; updated_at: string; count: number; theme: string };
@@ -180,6 +181,7 @@ function Dashboard() {
   const r = useRouter();
   const [lang, setLang] = useLang();
   const tr = t(lang);
+  const ex = tx(lang);
   const [games, setGames] = useState<Row[] | null>(null);
   const [email, setEmail] = useState("");
   const [err, setErr] = useState("");
@@ -350,7 +352,7 @@ function Dashboard() {
                   }`}
                 >
                   <span>{t.emoji}</span>
-                  <span>{t.name}</span>
+                  <span>{ex.games[t.format]?.short || t.name}</span>
                   {t.isNew && (
                     <span className="text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded-full bg-gold-400 text-ink leading-none">
                       New
@@ -368,9 +370,9 @@ function Dashboard() {
             <div>
               <div className="inline-flex items-center gap-2 text-2xl md:text-3xl font-display text-cream-50">
                 <span>{activeTab.emoji}</span>
-                <span>{activeTab.name}</span>
+                <span>{ex.games[activeTab.format]?.title || activeTab.name}</span>
               </div>
-              <p className="text-sm text-cream-100/80 mt-1">{activeTab.desc}</p>
+              <p className="text-sm text-cream-100/80 mt-1">{ex.games[activeTab.format]?.desc || activeTab.desc}</p>
               <p className="text-xs text-gold-300 font-semibold mt-1">📱 {activeTab.howItPlays}</p>
             </div>
           </div>
@@ -446,11 +448,11 @@ function Dashboard() {
                 value={genTheme}
                 onChange={(e) => setGenTheme(e.target.value)}
               >
-                <option value="pine">🌲 Pine Green</option>
-                <option value="cranberry">🎅 Santa Red</option>
-                <option value="midnight">✨ Midnight Navy</option>
-                <option value="burgundy">🍷 Velvet Burgundy</option>
-                <option value="teal">🌿 Evergreen Teal</option>
+                <option value="pine">{ex.themes.pine}</option>
+                <option value="cranberry">{ex.themes.cranberry}</option>
+                <option value="midnight">{ex.themes.midnight}</option>
+                <option value="burgundy">{ex.themes.burgundy}</option>
+                <option value="teal">{ex.themes.teal}</option>
               </select>
             </label>
           </div>
@@ -524,19 +526,19 @@ function Dashboard() {
           <div className="flex items-center justify-between">
             <div>
               <h2 className="font-display text-2xl md:text-3xl text-gold-300">
-                🎄 My Games ({games?.length ?? 0})
+                {ex.myGamesHeading} ({games?.length ?? 0})
               </h2>
               <p className="text-xs sm:text-sm text-cream-200/75">
-                Launch any saved game to your TV or edit its questions.
+                {ex.myGamesSub}
               </p>
             </div>
           </div>
 
           <div className="mt-4 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {games === null && <p className="text-cream-200/70">Loading your games…</p>}
+            {games === null && <p className="text-cream-200/70">{ex.loadingGames}</p>}
             {games?.length === 0 && (
               <div className="col-span-full rounded-2xl bg-white/[0.06] border border-white/12 p-6 text-center text-cream-100/80 text-sm">
-                No saved games yet — pick any game tab above or click a ready pack below.
+                {ex.noGamesYet}
               </div>
             )}
             {games?.map((g, idx) => (
@@ -550,16 +552,16 @@ function Dashboard() {
               >
                 <div>
                   <span className="inline-block text-[11px] font-bold uppercase tracking-wider bg-black/30 text-gold-300 px-2.5 py-1 rounded-full">
-                    {FORMAT_INFO[g.format]?.name || g.format} · {g.count}
+                    {ex.games[g.format]?.short || FORMAT_INFO[g.format]?.name || g.format} · {g.count}
                   </span>
                   <h3 className="font-serif text-xl text-white mt-2">{g.title}</h3>
                 </div>
                 <div className="mt-5 flex gap-2">
                   <Link href={`/host/${g.id}`} className="btn btn-gold flex-1 text-sm !py-2">
-                    ▶ Play live
+                    {ex.playLive}
                   </Link>
                   <Link href={`/edit/${g.id}`} className="btn btn-ghost text-sm !py-2">
-                    ✏️ Edit
+                    {ex.editBtn}
                   </Link>
                   <button
                     onClick={() => del(g.id)}
@@ -577,10 +579,10 @@ function Dashboard() {
         {/* 17 READY PACKS */}
         <section className="mt-14">
           <h2 className="font-display text-2xl md:text-3xl text-gold-300">
-            🎁 17 Ready-to-Play Packs
+            {ex.readyPacksHeading}
           </h2>
           <p className="text-cream-200/75 text-xs sm:text-sm">
-            One click adds any pack straight to your studio.
+            {ex.readyPacksSub}
           </p>
           <div className="mt-4 grid sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
             {TEMPLATES.map((t, i) => {
@@ -612,7 +614,7 @@ function Dashboard() {
                     <h3 className="font-serif text-xl text-white mt-2">{t.title}</h3>
                   </div>
                   <p className="text-xs text-gold-300 font-bold mt-4">
-                    {busy === t.slug ? "Creating…" : "+ Add Pack →"}
+                    {busy === t.slug ? ex.creating : ex.addPack}
                   </p>
                 </button>
               );
@@ -624,10 +626,10 @@ function Dashboard() {
         <section className="mt-14 rounded-3xl bg-white/[0.05] border border-white/12 p-6">
           <div className="mb-4">
             <h3 className="font-display text-2xl text-cream-50">
-              🎭 20 Included Holiday Avatars
+              {ex.avatarsHeading}
             </h3>
             <p className="text-xs sm:text-sm text-cream-200/75">
-              Players pick a character when they scan the QR code on their phone.
+              {ex.avatarsSub}
             </p>
           </div>
           <div className="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-10 gap-2.5">

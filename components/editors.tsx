@@ -9,6 +9,8 @@ import {
   generateTopRounds
 } from "@/lib/generator";
 import { toast } from "@/components/base/toast/toast";
+import { useLang } from "@/lib/i18n";
+import { tx } from "@/lib/i18n-extra";
 import { OPTION_STYLE } from "./ui";
 
 function move<T>(list: T[], i: number, d: number): T[] {
@@ -34,6 +36,8 @@ function ItemTools({
   onDup: () => void;
   onDel: () => void;
 }) {
+  const [lang] = useLang();
+  const ex = tx(lang);
   const b = "w-9 h-9 rounded-full bg-cream-200 hover:bg-gold-300 text-ink grid place-items-center disabled:opacity-30 transition";
   return (
     <div className="flex gap-1 items-center">
@@ -42,9 +46,9 @@ function ItemTools({
           type="button"
           className="h-9 px-3 rounded-full bg-pine-700 hover:bg-pine-600 text-white text-xs font-bold flex items-center gap-1 transition"
           onClick={onSwapRandom}
-          title="Swap with a random Christmas question"
+          title={ex.swapBtn}
         >
-          🎲 Swap
+          {ex.swapBtn}
         </button>
       )}
       <button type="button" className={b} disabled={i === 0} onClick={() => onMove(-1)} aria-label="Move up">↑</button>
@@ -66,6 +70,8 @@ function GeneratorPanel({
   counts: number[];
   onGenerate: (topic: string, count: number) => void;
 }) {
+  const [lang] = useLang();
+  const ex = tx(lang);
   const topics = GEN_TOPICS.filter((t) => t.formats.includes(format));
   const [topic, setTopic] = useState(topics[0]?.id || "mix");
   const [flash, setFlash] = useState("");
@@ -84,10 +90,10 @@ function GeneratorPanel({
       <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
         <div>
           <span className="inline-block text-xs font-bold uppercase tracking-wider bg-gold-400 text-ink px-2.5 py-0.5 rounded-full">
-            🎄 Christmas Question Generator
+            {ex.genBadge}
           </span>
           <h3 className="font-serif text-2xl text-cream-50 mt-1">
-            Need fun holiday {unitLabel}? Generate them in one click!
+            {ex.genTitle}
           </h3>
         </div>
         {flash && <span className="pop text-sm font-bold bg-gold-400 text-ink px-3 py-1.5 rounded-full">{flash}</span>}

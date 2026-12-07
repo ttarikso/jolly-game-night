@@ -11,6 +11,7 @@ import {
 } from "@remixicon/react";
 import { BRAND } from "@/lib/brand";
 import { t, useLang } from "@/lib/i18n";
+import { tx } from "@/lib/i18n-extra";
 import type { Format } from "@/lib/types";
 
 interface GameCard {
@@ -257,6 +258,7 @@ const PACKS_ROW = [
 export function NetflixGameRow() {
   const [lang] = useLang();
   const tr = t(lang);
+  const ex = tx(lang);
   const [activeIdx, setActiveIdx] = useState(0);
   const railRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -359,7 +361,7 @@ export function NetflixGameRow() {
                         {tr.liveTvPhone}
                       </span>
                       <h2 className="font-display text-xl sm:text-2xl text-white leading-tight mt-0.5">
-                        {g.title}
+                        {ex.games[g.id]?.title || g.title}
                       </h2>
                     </div>
                     <div className="my-auto pt-2">{g.preview}</div>
@@ -379,7 +381,7 @@ export function NetflixGameRow() {
                   {/* Light clean bottom strip only behind the title so artwork stays 100% bright */}
                   <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/35 to-transparent pt-10 pb-3.5 px-3.5">
                     <span className="block font-display text-lg sm:text-xl text-white leading-tight drop-shadow">
-                      {g.shortTitle}
+                      {ex.games[g.id]?.short || g.shortTitle}
                     </span>
                   </div>
                 </div>
@@ -401,7 +403,7 @@ export function NetflixGameRow() {
             ))}
           </div>
           <p className="mt-2 text-sm sm:text-base text-cream-100/85 leading-relaxed">
-            {cur.desc}
+            {ex.games[cur.id]?.desc || cur.desc}
           </p>
         </div>
 
@@ -419,7 +421,7 @@ export function NetflixGameRow() {
             href={`/demo?mode=${cur.id}`}
             className="btn bg-white text-pine-950 hover:bg-gold-300 text-sm sm:text-base font-extrabold px-6 py-3 shadow-md"
           >
-            <RiPlayFill className="size-5" /> {cur.shortTitle} · {tr.tryDemo}
+            <RiPlayFill className="size-5" /> {ex.games[cur.id]?.short || cur.shortTitle} · {tr.tryDemo}
           </Link>
         </div>
       </div>

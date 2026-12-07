@@ -5,9 +5,13 @@ import { RiKey2Line, RiShoppingBag3Line, RiArrowRightLine } from "@remixicon/rea
 import { Header, Stage } from "@/components/ui";
 import { Button } from "@/components/base/buttons/button";
 import { setKey } from "@/lib/realtime";
+import { useLang } from "@/lib/i18n";
+import { tx } from "@/lib/i18n-extra";
 
 export default function Redeem() {
   const r = useRouter();
+  const [lang] = useLang();
+  const ex = tx(lang);
   const [orderId, setOrder] = useState("");
   const [email, setEmail] = useState("");
   const [key, setK] = useState("");
@@ -56,7 +60,7 @@ export default function Redeem() {
                 mode === "order" ? "bg-white text-ink shadow-xs font-semibold" : "text-ink/65 hover:text-ink"
               }`}
             >
-              <RiShoppingBag3Line className="size-4" /> Etsy Order
+              <RiShoppingBag3Line className="size-4" /> {ex.redeemOrderTab}
             </button>
             <button
               type="button"
@@ -65,25 +69,23 @@ export default function Redeem() {
                 mode === "key" ? "bg-white text-ink shadow-xs font-semibold" : "text-ink/65 hover:text-ink"
               }`}
             >
-              <RiKey2Line className="size-4" /> Access Key
+              <RiKey2Line className="size-4" /> {ex.redeemKeyTab}
             </button>
           </div>
 
           <div>
             <h1 className="font-serif text-2xl text-pine-800">
-              {mode === "order" ? "Activate your game studio" : "Sign in with access key"}
+              {mode === "order" ? ex.redeemOrderTitle : ex.redeemKeyTitle}
             </h1>
             <p className="text-body-regular text-ink/70 mt-1">
-              {mode === "order"
-                ? "Enter your Etsy order number from your receipt or Purchases page."
-                : "Enter your GN-XXXX-XXXX-XXXX key to access your saved games."}
+              {mode === "order" ? ex.redeemOrderDesc : ex.redeemKeyDesc}
             </p>
           </div>
 
           {mode === "order" ? (
             <div className="space-y-4">
               <label className="block">
-                <span className="label">Etsy order number</span>
+                <span className="label">{ex.orderNumberLabel}</span>
                 <input
                   className="input mt-1.5"
                   inputMode="numeric"
@@ -94,7 +96,7 @@ export default function Redeem() {
                 />
               </label>
               <label className="block">
-                <span className="label">Your email address</span>
+                <span className="label">{ex.emailLabel}</span>
                 <input
                   className="input mt-1.5"
                   type="email"
@@ -105,12 +107,12 @@ export default function Redeem() {
                 />
               </label>
               <p className="text-caption-1-regular text-ink/60">
-                Use the same order number and email anytime to sign back in on any computer or TV.
+                {ex.redeemOrderHint}
               </p>
             </div>
           ) : (
             <label className="block">
-              <span className="label">Access key</span>
+              <span className="label">{ex.accessKeyLabel}</span>
               <input
                 className="input mt-1.5 font-mono uppercase tracking-wider"
                 value={key}
@@ -135,7 +137,7 @@ export default function Redeem() {
             disabled={busy}
             className="w-full h-11 !text-base"
           >
-            {busy ? "Checking…" : "Continue to My Games"}
+            {busy ? ex.checking : ex.continueGames}
           </Button>
         </form>
       </main>
