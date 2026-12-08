@@ -3,7 +3,7 @@ import { Suspense, use, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Logo, Stage } from "@/components/ui";
 import { openRoom, Room } from "@/lib/realtime";
-import type { PublicState, RemoteAction, ToPlayer } from "@/lib/protocol";
+import type { HostAnswerSheet, PublicState, RemoteAction, ToPlayer } from "@/lib/protocol";
 import { FORMAT_INFO } from "@/lib/types";
 import { t, useLang } from "@/lib/i18n";
 
@@ -12,6 +12,7 @@ function RemoteInner({ pin }: { pin: string }) {
   const sp = useSearchParams();
   const token = sp.get("t") || "";
   const [state, setState] = useState<PublicState | null>(null);
+  const [sheet, setSheet] = useState<HostAnswerSheet | null>(null);
   const tr = t(state?.lang || savedLang);
   const [flash, setFlash] = useState("");
   const room = useRef<Room | null>(null);
@@ -21,16 +22,18 @@ function RemoteInner({ pin }: { pin: string }) {
     room.current = openRoom(pin, (m) => {
       const msg = m as unknown as ToPlayer;
       if (msg.type === "state") setState(msg.state);
+      if (msg.type === "host_sheet" && token && msg.token === token) setSheet(msg.sheet);
     });
     room.current.ready.then(() => {
       room.current?.send({ type: "hello" });
+      if (token) room.current?.send({ type: "remote_hello", token });
     });
     return () => room.current?.close();
-  }, [pin]);
+  }, [pin, token]);
 
-  function send(action: RemoteAction, label: string) {
+  function send(action: RemoteAction, label: string, arg?: number) {
     if (!token) return;
-    room.current?.send({ type: "remote", token, action });
+    room.current?.send({ type: "remote", token, action, arg });
     navigator.vibrate?.(25);
     setFlash(label);
     setTimeout(() => setFlash(""), 900);
@@ -126,6 +129,84 @@ function RemoteInner({ pin }: { pin: string }) {
               </div>
             )}
           </div>
+
+          {/* PRIVATE HOST ANSWER KEY (Visible ONLY on Host Phone Remote) */}
+          {phase !== "lobby" && phase !== "end" && (sheet || state.wheel) && (
+            (sheet?.topAnswers?.length || sheet?.wheelPhrase || state.wheel?.phrase || sheet?.answer || sheet?.priceActual != null || sheet?.impostorWord) ? (
+              <div className="rounded-2xl bg-cream-50 text-pine-950 border-2 border-gold-400 p-4 space-y-2.5 shadow-xl">
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-extrabold uppercase tracking-wider text-cran-600">
+                    👀 Host Answer Key (Private)
+                  </span>
+                </div>
+
+                {/* Family Feud: Tap any answer to flip it on TV! */}
+                {fmt === "top" && sheet?.topAnswers && (
+                  <div className="space-y-1.5">
+                    {sheet.question && <p className="text-xs font-semibold text-ink/75">{sheet.question}</p>}
+                    <div className="space-y-1.5">
+                      {sheet.topAnswers.map((a, idx) => (
+                        <button
+                          key={idx}
+                          type="button"
+                          disabled={a.revealed}
+                          onClick={() => send("topReveal", `Revealed #${idx + 1}`, idx)}
+                          className={`w-full rounded-xl px-3 py-2 text-left text-xs font-bold flex items-center justify-between gap-2 transition ${
+                            a.revealed
+                              ? "bg-pine-700/15 text-pine-900/60 line-through"
+                              : "bg-pine-900 text-white hover:bg-cran-600 active:scale-[0.98]"
+                          }`}
+                        >
+                          <span className="truncate">
+                            {idx + 1}. {a.text}
+                          </span>
+                          <span className="shrink-0 rounded-md bg-gold-400 text-ink px-2 py-0.5 font-block">
+                            {a.revealed ? "✓" : `${a.points} · Flip`}
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Holiday Wheel: Full Hidden Phrase */}
+                {fmt === "wheel" && (sheet?.wheelPhrase || state.wheel?.phrase) && (
+                  <div className="rounded-xl bg-pine-900 text-white p-3 text-center">
+                    <p className="text-[10px] uppercase tracking-widest text-gold-300 font-bold">
+                      {sheet?.wheelCategory || state.wheel?.category}
+                    </p>
+                    <p className="font-block text-lg tracking-wide mt-1">
+                      {sheet?.wheelPhrase || state.wheel?.phrase}
+                    </p>
+                  </div>
+                )}
+
+                {/* Jeopardy / Buzzer / Trivia Answer */}
+                {sheet?.answer && fmt !== "top" && fmt !== "wheel" && (
+                  <div className="rounded-xl bg-pine-900 text-white p-3">
+                    {sheet.question && <p className="text-[11px] text-cream-200/75 mb-1">{sheet.question}</p>}
+                    <p className="font-bold text-base text-gold-300">✓ {sheet.answer}</p>
+                  </div>
+                )}
+
+                {/* Price is Right Actual Price */}
+                {fmt === "price" && sheet?.priceActual != null && (
+                  <div className="rounded-xl bg-pine-900 text-white p-3 flex items-center justify-between">
+                    <span className="text-xs font-semibold truncate">{sheet.question}</span>
+                    <span className="font-block text-xl text-gold-300 shrink-0 ml-2">${sheet.priceActual}</span>
+                  </div>
+                )}
+
+                {/* Secret Grinch Word + Who is Grinch */}
+                {fmt === "impostor" && sheet?.impostorWord && (
+                  <div className="rounded-xl bg-pine-900 text-white p-3 text-xs space-y-1">
+                    <div>Secret Word: <b className="text-gold-300">{sheet.impostorWord}</b></div>
+                    {sheet.impostorGrinch && <div>Secret Grinch: <b className="text-cran-400">{sheet.impostorGrinch}</b></div>}
+                  </div>
+                )}
+              </div>
+            ) : null
+          )}
 
           {/* Big Thumb-Friendly Action Buttons */}
           <div className="space-y-3 my-auto">

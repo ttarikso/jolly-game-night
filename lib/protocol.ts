@@ -66,23 +66,40 @@ export type RemoteAction =
   | "reveal"
   | "draw"
   | "strike"
+  | "topReveal"
   | "openVote"
   | "reopenBuzz"
   | "right"
   | "wrong"
   | "end";
 
+export interface HostAnswerSheet {
+  qKey: string;
+  question?: string;
+  answer?: string;
+  topAnswers?: { text: string; points: number; revealed: boolean }[];
+  wheelPhrase?: string;
+  wheelCategory?: string;
+  priceActual?: number;
+  impostorWord?: string;
+  impostorGrinch?: string;
+}
+
 export type ToHost =
   | { type: "hello" }
+  | { type: "remote_hello"; token: string }
   | { type: "join"; pid: string; name: string; team: number | null; avatar?: string }
   | { type: "answer"; pid: string; qKey: string; choice: number }
   | { type: "buzz"; pid: string; qKey: string }
   | { type: "bingo"; pid: string; qKey: string }
   | { type: "vote"; pid: string; qKey: string; target: string }
   | { type: "guess"; pid: string; qKey: string; value: number }
-  | { type: "remote"; token: string; action: RemoteAction };
+  | { type: "remote"; token: string; action: RemoteAction; arg?: number };
 
-export type ToPlayer = { type: "state"; state: PublicState } | { type: "kick"; pid: string };
+export type ToPlayer =
+  | { type: "state"; state: PublicState }
+  | { type: "host_sheet"; token: string; sheet: HostAnswerSheet }
+  | { type: "kick"; pid: string };
 
 export const TEAM_NAMES = ["Team Holly 🎄", "Team Rudolph 🦌", "Team Gingerbread 🍪", "Team Jingle 🔔"];
 export const TEAM_COLORS = ["#B5283B", "#186A4B", "#D9384A", "#0E4D36"];

@@ -19,7 +19,7 @@ import type {
   WheelData,
   PriceData,
 } from "@/lib/types";
-import { PublicState, PPlayer, PTeam, Phase, ToHost, RemoteAction, TEAM_NAMES, mcPoints } from "@/lib/protocol";
+import { PublicState, PPlayer, PTeam, Phase, ToHost, RemoteAction, HostAnswerSheet, TEAM_NAMES, mcPoints } from "@/lib/protocol";
 import { McStage, BoardStage, BuzzStage, TopStage, Scoreboard, Podium } from "@/components/host";
 import { RemoteModal, SwitchGameModal } from "@/components/HostModals";
 import {
@@ -107,7 +107,7 @@ export default function HostPage({ params }: { params: Promise<{ id: string }> }
   const stRef = useRef<HostState | null>(null);
   const gameRef = useRef<Game | null>(null);
   const resumedRef = useRef(false);
-  const remoteRef = useRef<(action: RemoteAction) => void>(() => {});
+  const remoteRef = useRef<(action: RemoteAction, arg?: number) => void>(() => {});
   stRef.current = st;
   gameRef.current = game;
 
@@ -143,9 +143,13 @@ export default function HostPage({ params }: { params: Promise<{ id: string }> }
     setSt((s) => {
       if (!s || !g) return s;
       if (m.type === "hello") return { ...s }; // new object -> immediate state broadcast
+      if (m.type === "remote_hello") {
+        if (s.remoteToken && m.token === s.remoteToken) return { ...s };
+        return s;
+      }
       if (m.type === "remote") {
         if (s.remoteToken && m.token === s.remoteToken) {
-          setTimeout(() => remoteRef.current(m.action), 0);
+          setTimeout(() => remoteRef.current(m.action, m.arg), 0);
         }
         return s;
       }
@@ -220,6 +224,9 @@ export default function HostPage({ params }: { params: Promise<{ id: string }> }
     if (!pub || !st) return;
     const t = setTimeout(() => {
       room.current?.send({ type: "state", state: { ...pub, mc: pub.mc ? { ...pub.mc, remainingMs: remaining(st, game!) } : undefined } });
+      if (st.remoteToken && game) {
+        room.current?.send({ type: "host_sheet", token: st.remoteToken, sheet: buildHostSheet(st, game) });
+      }
       try { localStorage.setItem(`gn_live_${id}`, JSON.stringify({ ...st, savedAt: Date.now() })); } catch {}
     }, 60);
     return () => clearTimeout(t);
@@ -575,7 +582,7 @@ export default function HostPage({ params }: { params: Promise<{ id: string }> }
     });
   }
 
-  remoteRef.current = (action: RemoteAction) => {
+  remoteRef.current = (action: RemoteAction, arg?: number) => {
     const s = stRef.current;
     const g = gameRef.current;
     if (!s || !g) return;
@@ -586,6 +593,10 @@ export default function HostPage({ params }: { params: Promise<{ id: string }> }
     if (action === "end") { endGame(); return; }
     if (action === "draw") { if (g.format === "bingo") bingoDraw(); return; }
     if (action === "strike") { if (g.format === "top") topStrike(); return; }
+    if (action === "topReveal") {
+      if (g.format === "top" && typeof arg === "number") topReveal(arg);
+      return;
+    }
     if (action === "openVote") { if (g.format === "impostor" && s.phase === "q") impOpenVote(); return; }
     if (action === "reopenBuzz") { patch({ buzzOpen: true, order: [], locked: [] }); return; }
     if (action === "right") { markRight(stepFor(s, g)); return; }
@@ -763,6 +774,65 @@ function remaining(st: HostState, game: Game) {
   if (game.format !== "mc" || st.phase !== "q") return 0;
   const q = (game.data as McData).questions[st.i];
   return Math.max(0, st.startedAt + (q?.time || 20) * 1000 - Date.now());
+}
+
+function buildHostSheet(st: HostState, game: Game): HostAnswerSheet {
+  const sheet: HostAnswerSheet = { qKey: st.qKey };
+  if (st.phase === "lobby" || st.phase === "end") return sheet;
+  if (game.format === "top") {
+    const r = (game.data as TopData).rounds[st.i];
+    if (r) {
+      sheet.question = r.q;
+      sheet.topAnswers = r.answers.map((a, idx) => ({
+        text: a.text,
+        points: a.points,
+        revealed: st.revealed.includes(idx),
+      }));
+    }
+  } else if (game.format === "wheel") {
+    const p = (game.data as WheelData).puzzles[st.i];
+    if (p) {
+      sheet.wheelCategory = p.category;
+      sheet.wheelPhrase = p.phrase;
+    }
+  } else if (game.format === "board") {
+    const d = game.data as BoardData;
+    if (st.phase === "final" && d.final) {
+      sheet.question = d.final.q;
+      sheet.answer = d.final.a;
+    } else if (st.cur) {
+      const q = d.categories[st.cur.c]?.questions[st.cur.q];
+      if (q) {
+        sheet.question = q.q;
+        sheet.answer = q.a;
+      }
+    }
+  } else if (game.format === "buzzer") {
+    const q = (game.data as BuzzerData).questions[st.i];
+    if (q) {
+      sheet.question = q.q;
+      sheet.answer = q.a;
+    }
+  } else if (game.format === "mc") {
+    const q = (game.data as McData).questions[st.i];
+    if (q) {
+      sheet.question = q.q;
+      sheet.answer = q.options[q.correct];
+    }
+  } else if (game.format === "price") {
+    const it = (game.data as PriceData).items[st.i];
+    if (it) {
+      sheet.question = it.name;
+      sheet.priceActual = it.price;
+    }
+  } else if (game.format === "impostor") {
+    const w = (game.data as ImpostorData).words[st.i];
+    if (w) {
+      sheet.impostorWord = w.word;
+      sheet.impostorGrinch = st.grinchId ? st.players[st.grinchId]?.name || "" : "";
+    }
+  }
+  return sheet;
 }
 
 function toPublic(st: HostState, game: Game, lang: Lang = "en"): PublicState {
